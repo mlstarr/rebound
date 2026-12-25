@@ -1,0 +1,8 @@
+// Rebound trivia: categories added after launch. The game reads this file each time it opens.
+// Category line:  # Name | Subject | date added (YYYY-MM-DD)
+// Then exactly five answers, easiest first, one per line:
+//   Answer; other accepted answer ~ board clue ~ fact ~ fact ~ fact ~ fact ! memory hook
+// The board clue is 18 to 30 words with two or three hints. Give 3 or 4 shorter facts.
+// Facts are also asked as clues, two at a time, so no clue or fact may contain the answer.
+// Subjects: Science, World history, U.S. history, Geography, Literature, Arts and music, Myth and belief, Words and pop culture
+// Add new categories at the bottom. Run  node check-clues.mjs  before saving.

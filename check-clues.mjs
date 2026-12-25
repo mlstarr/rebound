@@ -1,0 +1,44 @@
+// Checks clues.txt against the format and against every answer already in the game.
+// Run in the folder with index.html and clues.txt:  node check-clues.mjs
+import { readFileSync } from 'node:fs';
+const AREAS = ['Science', 'World history', 'U.S. history', 'Geography', 'Literature', 'Arts and music', 'Myth and belief', 'Words and pop culture'];
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().replace(/^(the|a|an) /, '');
+const errs = [], warns = [], cats = [], names = new Map(), answers = new Map(), facts = new Map();
+function read(text, where) {
+  let c = null;
+  text.split('\n').forEach((raw, i) => {
+    const l = raw.trim(), at = `${where} line ${i + 1}`; if (!l || l.startsWith('//')) return;
+    if (l.startsWith('#')) {
+      const p = l.replace(/^#\s*/, '').split(' | ').map(x => x.trim()); c = { name: p[0], area: p[1], added: p[2], n: 0, at, extra: where === 'clues.txt' }; cats.push(c);
+      if (!l.startsWith('# ')) errs.push(`${at}: category line must start with "# "`);
+      if (!AREAS.includes(c.area)) errs.push(`${at}: unknown subject "${c.area}"`);
+      if (c.extra && (!/^\d{4}-\d{2}-\d{2}$/.test(c.added || '') || Number.isNaN(Date.parse(c.added)))) errs.push(`${at}: needs a date added, YYYY-MM-DD`);
+      const k = norm(c.name); if (names.has(k)) errs.push(`${at}: category "${c.name}" already exists (${names.get(k)})`); names.set(k, at); return;
+    }
+    if (!c) return errs.push(`${at}: answer before any category`);
+    c.n++;
+    const parts = l.split(' ! '); if (parts.length !== 2 || !parts[1].trim()) errs.push(`${at}: needs one " ! " before the memory hook`);
+    const f = parts[0].split(' ~ ').map(x => x.trim()), a = f[0].split('; ').map(x => x.trim());
+    if (f.length < 5 || f.length > 6) errs.push(`${at}: needs a clue and 3 or 4 facts, found ${f.length - 1} in all`);
+    const words = (f[1] || '').split(/\s+/).length; if (words < 18 || words > 30) errs.push(`${at}: board clue has ${words} words, needs 18 to 30: ${f[1]}`);
+    const k = norm(a[0]); if (answers.has(k)) errs.push(`${at}: answer "${a[0]}" already used (${answers.get(k)})`); answers.set(k, at);
+    for (const q of f.slice(1)) {
+      const t = ` ${norm(q)} `;
+      if (!q) errs.push(`${at}: empty clue`);
+      if (q.length > 170) errs.push(`${at}: over 170 characters: ${q}`);
+      if (/~|\s!\s|[<>]/.test(q)) errs.push(`${at}: stray ~ ! < or > in: ${q}`);
+      if (t.includes(` ${k} `)) errs.push(`${at}: clue gives away "${a[0]}": ${q}`);
+      if (c.extra) for (const w of [...k.split(' ').filter(w => w.length > 4), ...a.slice(1).map(norm)]) if (t.includes(` ${w} `)) warns.push(`${at}: clue contains "${w}", part of the answer: ${q}`);
+      if (facts.has(t)) errs.push(`${at}: same clue as ${facts.get(t)}`); facts.set(t, at);
+    }
+  });
+}
+const bank = readFileSync('index.html', 'utf8').match(/<script type="text\/plain" id="bank">([\s\S]*?)<\/script>/);
+if (!bank) { console.error('No clue bank found in index.html'); process.exit(1); }
+read(bank[1], 'index.html bank'); read(readFileSync('clues.txt', 'utf8'), 'clues.txt');
+for (const c of cats) if (c.n !== 5) errs.push(`${c.at}: "${c.name}" has ${c.n} answers, needs 5`);
+const count = Object.fromEntries(AREAS.map(a => [a, cats.filter(c => c.area === a).length]));
+if (process.argv.includes('--list')) { console.log('Categories:', cats.map(c => c.name).join(', ')); console.log('Answers:', [...answers.keys()].join(', ')); }
+warns.forEach(w => console.log('Check by eye:', w)); errs.forEach(e => console.log('Error:', e));
+console.log(`${cats.length} categories, ${answers.size} answers, ${facts.size} clues. By subject:`, count);
+console.log(errs.length ? `${errs.length} errors to fix.` : 'All good.'); process.exit(errs.length ? 1 : 0);

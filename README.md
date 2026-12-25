@@ -1,0 +1,28 @@
+# Rebound
+
+A trivia practice game. Every clue you miss teaches the facts around its answer, then comes back later as a different clue.
+
+Play: https://mlstarr.github.io/rebound/
+
+- Solo games, a daily ten, party mode on one device and online rooms
+- High scores, streaks, badges and head-to-head records
+- Not affiliated with any TV quiz show
+
+## Files
+
+| File | What it is |
+| --- | --- |
+| `index.html` | The whole game, including the original clue bank |
+| `clues.txt` | Categories added since launch. The game reads it each time it opens |
+| `check-clues.mjs` | Checks `clues.txt` for format errors, duplicates and clues that give away the answer |
+| `leaderboard.gs` | Google Apps Script for the optional shared leaderboard. Setup steps are at the top of the file |
+
+## Adding clues
+
+Add categories to the bottom of `clues.txt` in the format described there, then run:
+
+    node check-clues.mjs
+
+## Shared leaderboard
+
+High scores stay on each player's device until `LEADERBOARD_URL`, near the top of `index.html`, holds an Apps Script web app URL.

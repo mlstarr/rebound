@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rebound trivia</title>
+<meta name="claude:search" content="Rebound is a trivia practice game with a category board, wagers, a final clue and a buzzer. Every miss opens a short lesson on the answer and comes back later as a different clue. A daily set of ten clues, high score boards, streaks and badges track progress. Play solo, with friends sharing one device, or in an online room. It looks like a burgundy game show set with a lime ball. Quiz show prep, spaced repetition, flashcards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Paytone+One&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#3d0e2a;--deep:#2b071d;--panel:#561a3d;--tile:#74264f;--ink:#fff0e9;--soft:#eebfc4;--card:#ffe8de;--dark:#33091f;--ball:#d9f24b;--pink:#ff9ea3}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0}h1,h2,.num,.big{font-family:"Paytone One",Figtree,sans-serif;font-weight:400;line-height:1.08;text-wrap:balance}
+h2{font-size:clamp(26px,6vw,38px)}h3{font-size:17px;line-height:1.25}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:48px;border:0;border-radius:14px;padding:10px 18px;background:var(--tile);color:var(--ink);font-weight:700;touch-action:manipulation}
+button:active{transform:translateY(2px)}button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--ball);color:var(--dark)}button.line{background:none;box-shadow:inset 0 0 0 2px var(--tile)}button.small{min-height:44px;padding:6px 14px;font-size:15px}
+input,textarea{width:100%;min-height:50px;border:2px solid var(--tile);border-radius:14px;padding:10px 14px;background:var(--deep);color:var(--ink);font-size:17px}
+textarea{min-height:130px;line-height:1.4}::placeholder{color:#c992a5}
+:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+main,header{width:100%;max-width:1080px;margin:auto;padding-inline:16px}main{padding-bottom:48px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row>.go{flex:1 1 180px}.stack{display:grid;gap:14px}.soft{color:var(--soft)}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>
+/* Shared leaderboard: paste your Apps Script web app URL (ending in /exec) between the quotes.
+   Left empty, high scores are kept on each player's own device. */
+const LEADERBOARD_URL = '';
+self.LEADERBOARD_URL = LEADERBOARD_URL;
+</script>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:6px;min-height:64px}
+header b{font:400 21px "Paytone One",Figtree,sans-serif;margin-right:auto;display:flex;gap:9px;align-items:center}
+header button{background:none;padding:8px 12px}#snd svg{display:block}@media(max-width:440px){header b span{display:none}}#snd[aria-pressed=true] .off,#snd[aria-pressed=false] .on{display:none}header button[aria-current=page]{box-shadow:inset 0 -3px var(--ball);border-radius:0}
+</style>
+<header><b><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#d9f24b"/><path d="M4 5c6 4 6 12 0 16M22 5c-6 4-6 12 0 16" fill="none" stroke="#fff" stroke-width="2"/></svg><span>Rebound</span></b>
+<button id="navplay" data-a="home">Play</button><button id="navstudy" data-a="study">Study</button><button id="navscores" data-a="scores">Scores</button><button id="navquit" data-a="quit" hidden>Quit</button><button id="snd" data-a="snd" aria-label="Sound" aria-pressed="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="on" d="M16.5 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/><path class="off" d="M17 9.500l5 5M22 9.500l-5 5"/></svg></button></header>
+
+<style>
+.hero{background:var(--deep);border-radius:26px;overflow:hidden;position:relative}
+.hero svg{display:block;width:100%;height:auto}
+.hero div{padding:22px 20px 0}.hero h1{font-size:clamp(32px,8vw,52px)}.hero p{max-width:46ch;margin-top:8px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:14px}
+.modes button{text-align:left;padding:16px 18px;border-radius:20px;display:block;background:var(--panel)}
+.modes button strong{display:block;font:400 20px/1.2 "Paytone One",Figtree,sans-serif}.modes button span{font-weight:400;color:var(--soft)}
+.modes .go{background:var(--ball)}.modes .go span{color:var(--dark)}
+.ballg{animation:bob 1.5s cubic-bezier(.3,0,.6,1) infinite alternate}@keyframes bob{to{transform:translateY(26px)}}
+fieldset{border:0;padding:0;margin:0}legend{font-weight:700;padding:0 0 8px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}.pick label{position:relative}.pick input{position:absolute;inset:0;opacity:0;min-height:0;height:100%;cursor:pointer}
+.pick span{display:flex;align-items:center;min-height:44px;padding:6px 15px;border-radius:12px;background:var(--panel)}
+.pick input:checked+span{background:var(--card);color:var(--dark);font-weight:700}.pick input:focus-visible+span{outline:3px solid var(--ball)}
+.scores{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.scores div{flex:1 1 90px;background:var(--panel);border-radius:14px;padding:8px 12px;line-height:1.2}
+.scores .num{font-size:22px;display:block}.scores .on{background:var(--card);color:var(--dark)}.scores .off{opacity:.5}.scores span{overflow-wrap:anywhere}
+.board{display:grid;gap:12px}.cat{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.cat h3{grid-column:1/-1}
+.cat button{padding:4px;min-height:50px;font:400 clamp(17px,4.6vw,30px) "Paytone One",Figtree,sans-serif;color:var(--ball);border-radius:10px}
+.cat button.used{background:var(--deep);opacity:1;color:transparent}.cat button:disabled:not(.used){opacity:.75}
+@media(min-width:760px){.board{grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:auto;gap:8px}.cat{grid-template-columns:1fr;grid-row:span 6;grid-template-rows:subgrid;gap:8px}.cat h3{background:var(--panel);border-radius:10px;display:grid;place-items:center;text-align:center;padding:12px 6px;min-height:76px}.cat button{min-height:72px}}
+.clue{background:var(--card);color:var(--dark);border-radius:24px;padding:22px 20px;display:grid;gap:14px}
+.clue .meta{display:flex;justify-content:space-between;gap:12px;font-weight:700;color:#7c2a55}.clue .q{font-size:clamp(21px,5.4vw,32px);line-height:1.28;font-weight:600;text-wrap:pretty}
+.bar{height:8px;border-radius:8px;background:#e8bfb9;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:#7c2a55}
+.under{margin-top:14px;display:grid;gap:12px}
+.buzz{min-height:128px;width:100%;border-radius:26px;font:400 30px "Paytone One",Figtree,sans-serif;background:var(--tile);color:var(--ink)}.buzz.live{background:var(--ball);color:var(--dark)}
+.buzzers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.buzzers .buzz{font-size:21px;min-height:104px;overflow-wrap:anywhere}
+.say{font-size:19px;font-weight:700}.good{color:var(--ball)}.bad{color:var(--pink)}
+.lesson{background:var(--card);color:var(--dark);border-radius:24px;padding:20px;display:grid;gap:12px}.lesson .meta{font-weight:700;color:#7c2a55}
+.lesson ul{padding-left:20px;display:grid;gap:7px}.lesson .hook{background:var(--ball);border-radius:14px;padding:12px 14px;font-weight:600}
+.lesson .asked{color:#6b3350}
+.two{display:grid;gap:22px}@media(min-width:820px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.log{display:grid;gap:8px}.log div{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--panel);border-radius:14px;padding:8px 14px}
+.code{font:400 clamp(52px,17vw,92px)/1 "Paytone One",Figtree,sans-serif;letter-spacing:.06em;color:var(--ball)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.stats div{background:var(--panel);border-radius:18px;padding:14px;line-height:1.25}.stats .num{font-size:clamp(20px,6.2vw,34px);display:block}
+.subj{display:grid;gap:9px}.subj div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.2em;gap:10px;align-items:center}.subj i{display:block;height:14px;border-radius:7px;background:var(--ball)}.subj u{display:block;background:var(--deep);border-radius:7px}.subj b{text-align:right}
+details{background:var(--panel);border-radius:16px}summary{cursor:pointer;padding:13px 16px;min-height:48px;display:flex;justify-content:space-between;gap:12px;font-weight:700;list-style:none}summary::-webkit-details-marker{display:none}summary span{font-weight:400;color:var(--soft);text-align:right}
+details .lesson{margin:0 6px 6px;border-radius:12px}.list{display:grid;gap:8px}section+section{margin-top:34px}
+.hs{list-style:none;margin:0;padding:0;display:grid;gap:6px}.hs li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel);border-radius:14px;padding:9px 14px;line-height:1.25}.hs .num{font-size:20px}.hs small{display:block;font-size:14px;color:var(--soft)}.hs li:first-child{padding-block:15px}.hs li:first-child .num{font-size:27px;color:var(--ball)}
+.hs .me{background:var(--card);color:var(--dark)}.hs .me small{color:#6b3350}.hs li.me:first-child .num{color:#7c2a55}
+.pips{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}.pips i{height:26px;border-radius:8px;box-shadow:inset 0 0 0 3px var(--pink)}.pips .y{background:var(--ball);box-shadow:none}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,158px),1fr));gap:8px}.badges div{border-radius:16px;padding:12px 14px;box-shadow:inset 0 0 0 2px var(--tile);line-height:1.3;color:var(--soft)}.badges b,.badges span{display:block}.badges span{font-size:14px;margin-top:3px}.badges .won{background:var(--ball);color:var(--dark);box-shadow:none}
+.note{background:var(--panel);border-radius:14px;padding:12px 16px}
+</style>
+<main id="app"><div class="hero"><div><h1>Miss it once. Get it next time.</h1><p>Loading the clue bank.</p></div></div></main>
+<div id="live" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+
+<!-- Clue bank. One line per answer:
+     Answer; other accepted answers ~ board clue ~ fact ~ fact ~ fact ~ fact ! memory hook
+     Facts double as the follow-up clues, so none of them should name the answer. -->
+<script type="text/plain" id="bank">
+# Element-ary | Science
+Gold ~ The Romans called it aurum, which gave this metal its two-letter symbol; Olympic champions today get silver medals plated with it ~ Its symbol, Au, comes from its Latin name, aurum ~ Its purity is measured in karats, and 24 karats is pure ~ Discovery of this metal at Sutter's Mill in 1848 set off a rush to California ~ It is so malleable that it can be beaten into see-through leaf for gilding ! Au sounds like "Ay, you, give back my gold!"
+Helium ~ Janssen and Lockyer saw signs of this element in sunlight in 1868, decades before anyone isolated the lightweight, unreactive gas on Earth ~ Second-lightest element, it was detected in the Sun before it was found on Earth ~ This noble gas is named for the Greek word for the Sun ~ Its boiling point is the lowest of any element, so in liquid form it cools MRI magnets ~ It is atomic number 2, and it fills party balloons ! Helios is the Sun, and helium was spotted in sunlight first.
+Mercury; quicksilver; hg ~ Once the standard filling for fever thermometers, this silvery metal is the only one that is liquid at standard room temperature ~ Of the metals, this is the one that is liquid at standard room temperature ~ Its symbol Hg comes from hydrargyrum, or liquid silver ~ An old name for this element is quicksilver ~ Hatmakers were once poisoned by this metal, a likely source of the phrase "mad as a hatter" ! Hg = hydrargyrum = "water-silver".
+Tungsten; wolfram ~ With the highest melting point of any metal, more than 6,000 degrees Fahrenheit, this element hides behind the unlikely symbol W ~ This metal has the highest melting point of all, and its symbol is W ~ Its symbol comes from its other name, wolfram ~ It was long the standard filament in incandescent light bulbs ~ Its common name is Swedish for "heavy stone" ! W is for wolfram, the wolf that will not melt.
+Polonium; po ~ In 1898 Marie Curie named this radioactive element for her homeland, which at the time did not exist as an independent country ~ Marie Curie named this element to honor her homeland ~ Marie and Pierre Curie discovered this element in 1898, the same year as radium ~ This radioactive element, number 84, was used to kill Alexander Litvinenko in London in 2006 ! Polonium for Poland.
+# The human body | Science
+Femur; thighbone; thigh bone ~ The longest and strongest bone in the human body, it makes up about a quarter of your height and carries your weight above the knee ~ It is the longest bone in the human body ~ This bone runs from the hip to the knee ~ Its rounded head fits into the socket of the pelvis called the acetabulum ! Femur = "FE-MORE" bone than any other.
+Pancreas ~ Tucked behind the stomach, this organ does double duty, sending enzymes to the small intestine and releasing insulin into the blood ~ This gland makes both insulin and digestive enzymes ~ The islets of Langerhans are found in this organ ~ It sits behind the stomach and secretes glucagon as well as insulin ~ Type 1 diabetes follows the loss of this organ's beta cells ! Islets of Langerhans: picture small islands in a pan (pan-creas).
+Cochlea ~ Named from the Latin for snail shell, this coiled tube in the inner ear is lined with tiny hair cells that let you hear ~ This spiral part of the inner ear takes its name from the Latin for snail shell ~ Hair cells in this fluid-filled structure turn vibrations into nerve signals ~ Surgeons can place an electronic implant in this part of the ear to restore a sense of sound ! It is coiled like a snail; "cochlear implant" gives it away.
+Hypothalamus ~ About the size of an almond, this brain region acts as the body's thermostat and also helps control hunger, thirst and sleep ~ This small brain region regulates body temperature, hunger and thirst ~ It links the nervous system to the endocrine system by controlling the pituitary gland ~ Its name says that it lies beneath the thalamus ! Hypo = under. It is the thermostat under the thalamus.
+Vagus nerve; vagus; tenth cranial nerve ~ Its name is Latin for wandering, a good fit for a cranial nerve that travels from the brainstem past the heart and down to the gut ~ The longest cranial nerve, its name is Latin for "wandering" ~ It is cranial nerve number ten ~ Stimulating this nerve slows the heart, since it carries parasympathetic signals to the chest and gut ! The vagus is a vagabond: it wanders from the brain to the gut.
+# Out in space | Science
+Jupiter ~ More than twice as massive as all the other planets combined, this gas giant has a storm wider than Earth that has raged for centuries ~ It is the largest planet in the solar system ~ The Great Red Spot is a storm on this planet ~ Galileo saw four of its moons in 1610: Io, Europa, Ganymede and Callisto ~ The Juno spacecraft went into orbit around this planet in 2016 ! The king of the gods is the biggest planet; Juno, his wife, went to check on him.
+Venus ~ Mercury is closer to the Sun, but this cloud-covered planet is the hottest one, with a surface temperature that could melt lead ~ This planet is the hottest in the solar system, though it is second from the Sun ~ Its day is longer than its year, and it spins backward compared with Earth ~ It is often called the morning star or evening star ~ A runaway greenhouse effect keeps its surface near 900 degrees Fahrenheit ! The goddess of love is the hottest planet.
+Saturn ~ The sixth planet from the Sun, it was visited by the Cassini spacecraft, whose Huygens probe landed on the giant moon Titan ~ Its largest moon, Titan, has a thick atmosphere and lakes of methane ~ The Cassini spacecraft studied this planet from 2004 to 2017 ~ It is less dense than water ~ The bright rings of this planet were first glimpsed by Galileo ! Titans ruled under Saturn, so Titan circles Saturn.
+Andromeda; andromeda galaxy; m31 ~ Visible to the naked eye as a faint smudge, this spiral galaxy is the nearest large neighbor to our own and shares its name with a princess ~ It is the nearest large galaxy to the Milky Way ~ In Messier's catalog this spiral galaxy is M31 ~ In myth, Perseus rescued this princess from a sea monster ~ It is about 2.5 million light-years away and may one day merge with our own galaxy ! Perseus saved her in myth; she sits beside him in the sky.
+Betelgeuse ~ This red supergiant marks a shoulder of Orion the Hunter, and if it replaced our Sun it would swallow the inner planets ~ This red supergiant marks one shoulder of Orion ~ This star dimmed sharply in late 2019, raising talk of a supernova ~ Along with Rigel, it is one of the two brightest stars in Orion ! Red at the shoulder is Betelgeuse; blue at the foot is Rigel.
+# Units and laws | Science
+Newton; isaac newton; sir isaac newton ~ The unit of force honors this scientist, who worked out ideas on gravity, light and calculus while Cambridge was closed by plague ~ The SI unit of force honors this Englishman ~ He set out his three laws of motion in the Principia of 1687 ~ He and Leibniz each developed calculus ~ He later served as Warden and then Master of the Royal Mint ! F = ma, measured in his own name.
+Kelvin; lord kelvin; william thomson ~ Zero on this temperature scale is the coldest anything can be, equal to about minus 460 degrees Fahrenheit ~ This temperature scale begins at absolute zero ~ Scottish-raised physicist William Thomson took this title, now an SI base unit ~ Water freezes at 273.15 on this scale, written without a degree sign ! Zero K is OK for nothing: there is no motion left to lose.
+Ohm; georg ohm; ohms ~ A German schoolteacher who published his law of electrical circuits in 1827 gave his name to the unit used to measure resistance ~ The unit of electrical resistance bears this German's name ~ His law says that voltage equals current times resistance ~ The symbol for this unit is the Greek capital letter omega ! Ohm and omega both start with O, and resistance is where current says "Ohhhm".
+Heisenberg; werner heisenberg ~ In 1927 this German physicist said that the better you know a particle's position, the less you can know about its momentum ~ His uncertainty principle says position and momentum cannot both be known exactly ~ This German physicist won the 1932 Nobel Prize for creating quantum mechanics ~ Walter White borrowed this physicist's name as an alias in "Breaking Bad" ! He is uncertain; Schrodinger has the cat.
+Boyle; robert boyle; boyles law; boyle's law ~ Squeeze a gas to half its volume at a constant temperature and its pressure doubles, according to the 1662 law of this Irish-born scientist ~ His gas law says pressure and volume are inversely related at constant temperature ~ He wrote "The Sceptical Chymist" in 1661 ~ Charles relates gas volume to temperature; this Irish-born chemist relates it to pressure ! Boyle's = pressure; Charles's = temperature. A boil bursts under pressure.
+# Microbes and medicine | Science
+Penicillin ~ Back from vacation in 1928, Alexander Fleming noticed a mold killing bacteria in a dish, and this first widely used antibiotic was on its way ~ Alexander Fleming noticed this antibiotic at work in 1928 ~ It came from a mold that had contaminated a dish of staph bacteria ~ Florey and Chain shared the 1945 Nobel Prize with Fleming for work on this drug ~ It works by blocking construction of the bacterial cell wall ! Penicillium looks like a painter's brush (Latin penicillus), and it "paints out" bacteria.
+Smallpox; variola ~ In 1980 the World Health Organization declared this disfiguring disease gone, making it the only human disease ever eradicated ~ It is the one human disease declared eradicated, in 1980 ~ Edward Jenner fought this disease in 1796 using material from cowpox ~ The variola virus causes this disease ~ The word vaccine, from the Latin for cow, traces to the fight against this disease ! Vacca = cow; cowpox beat smallpox.
+Koch; robert koch ~ A rival of Pasteur, this German doctor proved that a specific bacterium causes anthrax and left four postulates for linking microbes to disease ~ His four postulates link a microbe to a disease ~ This German physician identified the bacterium behind tuberculosis in 1882 ~ He won the 1905 Nobel Prize in Physiology or Medicine for his tuberculosis research ~ His lab popularized agar plates, and Petri was his assistant ! Koch's postulates, Koch's Petri: he set the rules and the dishes.
+Cholera; vibrio cholerae ~ In 1854 John Snow mapped deaths from this waterborne disease in Soho and traced them to a single public pump on Broad Street ~ John Snow traced an 1854 London outbreak of this disease to the Broad Street pump ~ A comma-shaped bacterium of the genus Vibrio causes this disease ~ A Gabriel Garcia Marquez novel sets love in the time of this disease ! John Snow knew something: it was the water.
+Gram stain; gram; gram staining; hans christian gram ~ Devised by a Danish scientist in 1884 and still a first step in the lab, this method sorts bacteria into two groups, purple or pink ~ A Danish bacteriologist's 1884 technique sorts bacteria into purple and pink ~ Crystal violet, iodine, alcohol and safranin are the usual steps of this lab procedure ~ A thick peptidoglycan wall makes a cell test positive, or purple, in this procedure ! P for positive, purple and peptidoglycan.
+# Rocks and weather | Science
+Richter scale; richter; charles richter ~ Developed at Caltech in 1935 for quakes in southern California, this scale turned the size of an earthquake into a single number ~ This 1935 scale rated earthquakes by magnitude ~ Seismologists have mostly replaced this scale with the moment magnitude scale ~ Each whole step on this Caltech scientist's scale means ten times the measured wave amplitude ! Richter = how big; Mercalli = how bad it felt.
+Obsidian; volcanic glass ~ Formed when lava cools in a hurry, this dark natural glass can be chipped to an edge finer than a surgeon's steel scalpel ~ This dark volcanic glass was prized for blades and arrowheads ~ It forms when lava cools too fast for crystals to grow ~ Aztec warriors edged a wooden club, the macuahuitl, with this material ! Fast cooling, no crystals: glass from a volcano.
+Mohs scale; mohs; friedrich mohs ~ Your fingernail rates about 2.5 and a diamond a perfect 10 on this 1812 scale, which ranks minerals by what can scratch what ~ This scale of mineral hardness runs from talc to diamond ~ On this 1 to 10 scale, quartz is a 7 ~ A German mineralogist created this scale in 1812 by seeing which minerals scratch others ! Talc 1, quartz 7, corundum 9, diamond 10: "Mohs" means more hardness.
+Pangaea; pangea ~ About 200 million years ago this supercontinent, whose Greek name means all Earth, began to split into the continents we know ~ Alfred Wegener's lost supercontinent has a Greek name meaning "all Earth" ~ It broke up into Laurasia in the north and Gondwana in the south ~ One ocean, Panthalassa, surrounded this landmass ! Pan (all) + Gaia (Earth).
+Coriolis effect; coriolis; coriolis force ~ Because Earth rotates, long-range shells and trade winds drift off a straight path, an effect named for this 19th-century French engineer ~ Earth's rotation deflects winds to the right in the Northern Hemisphere, an effect named for this Frenchman ~ It is why hurricanes spin counterclockwise north of the equator ~ Contrary to legend, this effect is too weak to decide which way a sink drains ! Right in the north, left in the south; CORiolis turns the CORner.
+# Ancient rulers | World history
+Cleopatra; cleopatra vii ~ The last active ruler of Egypt's Ptolemaic dynasty, she had a son with Julius Caesar and three children with Mark Antony ~ The last active ruler of Ptolemaic Egypt, she had children with Caesar and Antony ~ She and Mark Antony lost to Octavian at Actium in 31 BC ~ Though queen of Egypt, she came from a Macedonian Greek dynasty founded by Ptolemy ! Actium, 31 BC: the act that ended her act.
+Alexander the Great; alexander; alexander iii ~ Undefeated in battle, this pupil of Aristotle built an empire from Greece to India and died in Babylon at just 32 ~ Tutored by Aristotle, this Macedonian conquered Persia before dying at 32 ~ His father was Philip II of Macedon ~ His horse was Bucephalus ~ Legend says he solved the Gordian knot by cutting it ! Philip's son, Aristotle's pupil, Bucephalus's rider.
+Hammurabi ~ Nearly 300 laws of this Babylonian king are carved on a tall black stone, topped by a scene of him before the sun god Shamash ~ This Babylonian king's code of laws survives on a black stele in the Louvre ~ "An eye for an eye" is a principle in this king's law code ~ He ruled Babylon in the 18th century BC ! Hammurabi hammered the law into stone.
+Nero ~ Legend says this emperor fiddled while Rome burned in AD 64, though the fiddle had not been invented and he was out of town when it began ~ He was emperor when Rome burned in AD 64 ~ He was the last emperor of the Julio-Claudian dynasty ~ His mother was Agrippina and his tutor was Seneca ~ He built the vast Domus Aurea, or Golden House, after a great fire ! Nero ends the first dynasty: "Nero, zero left".
+Ashoka; asoka; ashoka the great ~ Shaken by the slaughter in his conquest of Kalinga, this emperor of India turned to Buddhism and had messages of tolerance carved in stone ~ After the bloody conquest of Kalinga, this Mauryan emperor embraced Buddhism ~ His edicts were carved on pillars and rocks across India ~ The lions atop one of his pillars at Sarnath became India's national emblem ! Ashoka was "a-shocked" by Kalinga and turned to peace.
+# Explorers | World history
+Magellan; ferdinand magellan ~ He set out from Spain in 1519 with five ships; one made it all the way around the world, but he was killed in the Philippines in 1521 ~ His expedition was the first to sail around the world, though he died in the Philippines ~ A strait near the tip of South America is named for this Portuguese navigator ~ He gave the Pacific Ocean its peaceful name ~ Juan Sebastian Elcano finished the voyage this man began in 1519 ! Magellan began it, Elcano ended it.
+Vasco da Gama; da gama ~ Ten years after Bartolomeu Dias rounded the tip of Africa, this Portuguese captain sailed on to India, reaching it in 1498 ~ In 1498 he reached India by sailing around Africa ~ He landed near Calicut, opening a sea route for Portugal ~ This explorer is the subject of the epic poem "The Lusiads" ! Dias rounded the Cape in 1488; da Gama went the whole way in 1498.
+James Cook; captain cook; cook; captain james cook ~ On three voyages this Yorkshire-born captain mapped much of the Pacific, until he was killed on a Hawaiian beach in 1779 ~ This Royal Navy captain was killed in Hawaii in 1779 ~ He charted New Zealand and eastern Australia aboard HMS Endeavour ~ He named the Sandwich Islands, now called Hawaii ~ Sauerkraut helped this captain's crews avoid scurvy ! Cook named the Sandwich Islands: a cook makes a sandwich.
+Amundsen; roald amundsen ~ Using sled dogs and skis, this Norwegian beat a British party to the South Pole in December 1911 and brought his whole polar team home ~ In December 1911 this Norwegian led the first party to reach the South Pole ~ He beat Robert Falcon Scott to a prize at the bottom of the world by about five weeks ~ He was also first to sail the whole Northwest Passage, in the ship Gjoa ! Amundsen arrived ahead; Scott came second.
+Zheng He; cheng ho ~ Decades before Columbus, this Muslim admiral of Ming China commanded fleets of giant treasure ships that reached the coast of Africa ~ This Chinese admiral led seven treasure fleet voyages in the early 1400s ~ He sailed for the Ming dynasty's Yongle Emperor ~ A Muslim eunuch from Yunnan, he took his fleets as far as East Africa ! Zheng He's treasure ships: decades before Columbus, and far larger.
+# Revolutions | World history
+Bastille; the bastille ~ On July 14, 1789, a Paris crowd hunting for gunpowder stormed this medieval fortress, a hated symbol of royal power ~ Parisians stormed this prison on July 14, 1789 ~ France's national day marks the fall of this fortress ~ Only seven inmates were found in this Paris fortress when it fell ~ Its key hangs at Mount Vernon, a gift from Lafayette to Washington ! July 14: Bastille Day, ten days after the American Fourth.
+Lenin; vladimir lenin; vladimir ilyich lenin ~ Promising peace, land and bread, this Marxist led the Bolsheviks to power in 1917 and became the first leader of Soviet Russia ~ He led the Bolsheviks to power in October 1917 ~ His embalmed body lies in a mausoleum in Red Square ~ Born Vladimir Ulyanov, he returned to Russia in 1917 in a sealed train ~ St. Petersburg bore his name from 1924 to 1991 ! Lenin led in 1917; Stalin succeeded after 1924.
+Simon Bolivar; bolivar ~ Called the Liberator, this Caracas-born general led the wars that freed Venezuela, Colombia, Ecuador, Peru and one more land named for him ~ Known as El Libertador, he helped free much of South America from Spain ~ A South American country and Venezuela's currency are both named for him ~ He was born in Caracas and was president of Gran Colombia ! Bolivia is Bolivar's; San Martin freed the south.
+Toussaint Louverture; louverture; toussaint; toussaint l'ouverture ~ Once enslaved himself, this general led the uprising in Saint-Domingue that became the Haitian Revolution, but he died a prisoner in France ~ Born into slavery, he led the uprising that became the Haitian Revolution ~ He died in a French prison in 1803, months before his country's independence ~ Wordsworth wrote a sonnet to this leader from Saint-Domingue ! L'ouverture means "the opening": he opened the way for Haiti in 1804.
+Robespierre; maximilien robespierre ~ A lawyer from Arras, he sent thousands to the guillotine in the Reign of Terror, then met the same blade in July 1794 ~ This Jacobin led the Committee of Public Safety during the Reign of Terror ~ His nickname was "the Incorruptible" ~ He went to the guillotine himself in July 1794, in the month of Thermidor ! Robespierre ruled by the blade and fell by it.
+# Treaties and documents | World history
+Magna Carta; the magna carta; great charter ~ Rebel barons made King John agree to this document in a meadow by the Thames in 1215, setting the idea that even kings must obey the law ~ King John put his seal to it at Runnymede in 1215 ~ Its Latin name means "Great Charter" ~ English barons forced this document on their king ! John, 1215, Runnymede: he was made to run and mede (meet) them.
+Treaty of Versailles; versailles ~ Signed five years to the day after the shooting at Sarajevo, this 1919 agreement made Germany accept blame and pay reparations ~ This 1919 treaty ended the war between Germany and the Allies ~ It was signed in the Hall of Mirrors ~ Article 231, the war guilt clause, was in this treaty ~ The U.S. Senate rejected this treaty and its League of Nations ! Mirrors, 1919: Germany was made to look at itself.
+Rosetta Stone; the rosetta stone ~ Found by French soldiers in Egypt in 1799, this slab carries one decree in three scripts, and it finally unlocked the hieroglyphs ~ Napoleon's soldiers found this key to hieroglyphs in 1799 ~ Its text appears in hieroglyphic, Demotic and Greek ~ Champollion used it to crack Egyptian writing in 1822 ~ It is a star exhibit of the British Museum ! Three scripts, one decree; Champollion was the champion.
+Peace of Westphalia; westphalia; treaty of westphalia ~ Two treaties signed in northwestern Germany in 1648 make up this settlement, which ended one of Europe's deadliest religious wars ~ This 1648 settlement ended the Thirty Years' War ~ It was signed in Osnabruck and Munster ~ Scholars often trace the idea of the modern sovereign state to this 17th-century peace ! 1618 to 1648: thirty years, then West-FAIL-ia, where the war failed.
+Edict of Nantes; nantes ~ After converting to Catholicism to win Paris, Henry IV used this 1598 decree to grant religious rights to his former fellow Huguenots ~ Henry IV granted French Protestants rights with this 1598 decree ~ Louis XIV revoked it in 1685, and many Huguenots fled ~ This decree of tolerance is named for a city in Brittany's old duchy ! Henry gave it, Louis took it: Huguenots "Nantes" to stay, but had to go.
+# The 20th century | World history
+Berlin Wall; the berlin wall ~ Thrown up almost overnight in August 1961 to stop people from fleeing west, this barrier stood until crowds broke through in November 1989 ~ It went up in August 1961 and came down in November 1989 ~ Checkpoint Charlie was a famous crossing point here ~ In 1987 Ronald Reagan stood near it and asked Mr. Gorbachev to tear it down ! 61 and 89: flip 61 and you get 19, the century it scarred.
+Franz Ferdinand; archduke franz ferdinand ~ On June 28, 1914, a wrong turn in Sarajevo put this Austrian archduke's car in front of his assassin, and within weeks Europe was at war ~ His assassination in Sarajevo helped set off World War I ~ Gavrilo Princip shot this archduke on June 28, 1914 ~ He was heir to the throne of Austria-Hungary ! Princip in Sarajevo: the principal cause.
+Suez Canal; suez ~ Britain, France and Israel invaded Egypt in 1956 after President Nasser seized this waterway, a shortcut between Europe and Asia ~ Nasser nationalized this waterway in 1956, causing an international crisis ~ It links the Mediterranean to the Red Sea ~ Ferdinand de Lesseps led construction of this canal, opened in 1869 ~ The container ship Ever Given blocked this route in 2021 ! De Lesseps succeeded at Suez and failed at Panama.
+Mustafa Kemal Ataturk; ataturk; kemal ataturk; mustafa kemal ~ The hero of Gallipoli, he abolished the sultanate and became the first president of Turkey, which gave him a surname meaning father of the Turks ~ This founder of modern Turkey has a surname meaning "Father of the Turks" ~ He made his name defending Gallipoli in 1915 ~ He moved his country's capital to Ankara and switched its alphabet to Latin letters ! Ata = father. Father of the Turks.
+Boer War; second boer war; the boer war; south african war ~ From 1899 to 1902 the British fought Dutch-descended farmers in South Africa in this conflict, notorious for its concentration camps ~ Mafeking and Ladysmith were besieged in this war of 1899 to 1902 ~ Winston Churchill was captured, and escaped, while reporting on this war ~ Britain fought Dutch-descended settlers of the Transvaal and Orange Free State in this conflict ! Boer is Dutch for farmer.
+# Kings and queens | World history
+Henry VIII; henry the eighth; henry 8 ~ When the pope would not end his first marriage, this Tudor king made himself head of the Church of England and went on to marry five more times ~ He married six times and broke with the pope ~ His flagship, the Mary Rose, sank in 1545 ~ His wives included two Annes, two Katherines plus a Catherine, and a Jane ~ He was the father of Edward VI, Mary I and Elizabeth I ! Divorced, beheaded, died; divorced, beheaded, survived.
+Victoria; queen victoria ~ She became queen at 18, had nine children, wore black for 40 years after her husband died, and reigned until 1901 ~ This queen's 63-year reign ended in 1901 ~ She married her cousin Albert of Saxe-Coburg and Gotha ~ She became Empress of India in 1876 ~ She was called the grandmother of Europe ! 1837 to 1901: an era with her name on it.
+Catherine the Great; catherine ii ~ A minor German princess who wrote letters to Voltaire, she overthrew her own husband and then ruled Russia for 34 years ~ Born a German princess, she ruled Russia for 34 years after her husband was overthrown ~ Her art collection was the start of the Hermitage ~ Grigory Potemkin was a favorite of this empress ~ She took the throne from her husband, Peter III, in 1762 ! Peter the Great built St. Petersburg; Catherine filled it with art.
+Louis XIV; louis the fourteenth; sun king; the sun king ~ King of France before he turned five, he moved the court to a dazzling palace at Versailles and reigned for more than 72 years ~ At more than 72 years, he had the longest verified reign of any major European monarch ~ He turned a hunting lodge at Versailles into a palace ~ He was known as the Sun King ! XIV built Versailles; XVI lost his head.
+William the Conqueror; william i; william of normandy ~ A French-speaking duke with a claim to the English throne, he crossed the Channel in 1066 and won it at the Battle of Hastings ~ This duke won at Hastings in 1066 ~ He ordered the Domesday Book in 1085 ~ He defeated Harold Godwinson, a story told in the Bayeux Tapestry ! 1066, Hastings: his nickname tells you who won.
+# Presidential facts | U.S. history
+John Adams; adams ~ He and his wife Abigail moved into the unfinished White House in November 1800, just in time for him to lose the election to Jefferson ~ He was the first president to live in the White House ~ He was the first vice president ~ He defended British soldiers after the Boston Massacre ~ He died on July 4, 1826, the same day as Jefferson ! Second president, first vice president; his son was number six.
+Theodore Roosevelt; teddy roosevelt; tr ~ This hunter, historian and Rough Rider became the youngest president ever, at 42, after William McKinley was shot in 1901 ~ The youngest person to become president, he took office at 42 ~ He won the 1906 Nobel Peace Prize for helping end the Russo-Japanese War ~ He ran on the Bull Moose ticket in 1912 ~ He led the Rough Riders in Cuba ! Rough Rider, trust buster, Bull Moose, and the original teddy bear.
+Grover Cleveland; cleveland ~ Benjamin Harrison took the White House from this New York Democrat in 1888, but four years later he won it back ~ He was the first president to serve two terms that were not in a row ~ He was both the 22nd and the 24th president ~ In 1886 he became the only president to marry in the White House itself ! Cleveland came, left and came back: 22 and 24, with Benjamin Harrison between.
+William Howard Taft; taft ~ Eight years after leaving the White House, this Ohioan got the job he had always wanted: chief justice of the United States ~ He is the only person to have been both president and chief justice ~ He came third in the election of 1912 ~ In 1910 he started the custom of a president throwing out baseball's first pitch ! Taft tops two branches.
+James Buchanan; buchanan ~ With his niece Harriet Lane acting as first lady, this lifelong bachelor watched seven states move to secede before Lincoln took over ~ He is the only president who never married ~ He was president just before Lincoln, as states began to secede ~ Until Joe Biden, he was the only president born in Pennsylvania ! A bachelor before Lincoln: Buchanan the Bachelor.
+# Supreme Court cases | U.S. history
+Brown v. Board of Education; brown v board; brown v board of education of topeka; brown ~ Linda, a third grader in Topeka, had to pass a nearby white school each day; this unanimous 1954 ruling said that was unconstitutional ~ This 1954 ruling ended legal segregation in public schools ~ Thurgood Marshall argued this case before joining the Court himself ~ It overturned the "separate but equal" rule as applied to schools, in a case from Topeka ! Brown (1954) undid Plessy (1896).
+Roe v. Wade; roe ~ Decided 7 to 2 in 1973, this case from Dallas set a national right to abortion that stood until the court overturned it in 2022 ~ Decided in 1973, it was overturned by the Dobbs case in 2022 ~ The "Jane" in this case was Norma McCorvey ~ Justice Harry Blackmun wrote the majority opinion in this 1973 case from Texas ! Roe 1973, Casey 1992, Dobbs 2022.
+Miranda v. Arizona; miranda ~ You have the right to remain silent, and police have had to tell suspects so since this 1966 ruling about a confession made in Phoenix ~ This 1966 case is why police say you have the right to remain silent ~ It began with a confession taken in Phoenix ~ Earl Warren wrote this 5 to 4 decision about the Fifth Amendment and police questioning ! Miranda = silence; Gideon = a lawyer.
+Marbury v. Madison; marbury ~ A last-minute appointment that never got delivered led to this 1803 case, in which the court claimed the power to strike down laws ~ This 1803 case established judicial review ~ John Marshall wrote this opinion about an undelivered commission ~ The Madison in this case was Jefferson's secretary of state ! Marshall, Marbury, Madison: three Ms, one power.
+Gideon v. Wainwright; gideon ~ A Florida drifter wrote to the Supreme Court in pencil from his cell, and this 1963 ruling gave poor defendants a right to a lawyer ~ This 1963 case guaranteed a lawyer to felony defendants who cannot afford one ~ It began with a handwritten petition from a Florida prisoner ~ Anthony Lewis told the story of this case in a book about a trumpet ! Gideon's trumpet called for counsel: the Sixth Amendment.
+# Colonies to Constitution | U.S. history
+Benjamin Franklin; ben franklin; franklin ~ This runaway apprentice from Boston became a Philadelphia printer, flew a kite in a storm and charmed Paris in a fur cap ~ This printer published "Poor Richard's Almanack" ~ He alone signed the Declaration, the Treaty of Paris, the treaty of alliance with France and the Constitution ~ He was the first postmaster general of the united colonies ~ He invented bifocals and the glass armonica ! Printer, postmaster, diplomat: the face on the $100, but never president.
+Jamestown ~ After a brutal winter called the Starving Time, only about 60 colonists were left at this Virginia settlement, founded in 1607 ~ Founded in 1607, it was the first permanent English settlement in the Americas ~ John Smith and Pocahontas are tied to this Virginia colony ~ John Rolfe's tobacco crop saved this settlement ~ The House of Burgesses first met here in 1619 ! 1607 James (the king) before 1620 Plymouth.
+Saratoga; battles of saratoga; battle of saratoga ~ Fought in upstate New York in the fall of 1777, these two battles forced a British army to surrender and won America a powerful ally ~ The American win here in 1777 persuaded France to join the war ~ British general John Burgoyne surrendered at this New York site ~ Benedict Arnold was wounded, fighting for the Americans, in this turning-point battle ! Saratoga brought France in; Yorktown finished it.
+Common Sense ~ Published in January 1776, this 47-page pamphlet by Thomas Paine asked why an island should rule a continent and sold by the thousands ~ Thomas Paine's 1776 pamphlet argued for independence ~ Its author also wrote "The American Crisis" and "Rights of Man" ~ This best-selling pamphlet attacked the very idea of monarchy in plain language ! Paine made independence plain: it was just common sense.
+The Federalist Papers; federalist papers; the federalist ~ Writing under the Roman name Publius, Hamilton, Madison and Jay turned out these 85 essays in favor of the new Constitution ~ Hamilton, Madison and Jay wrote these 85 essays as "Publius" ~ They urged New York to ratify the Constitution ~ Number 10, on factions, is the most famous of Madison's contributions to these ! Publius = Hamilton (most), Madison (No. 10), Jay (five).
+# The Civil War | U.S. history
+Gettysburg; battle of gettysburg ~ Little Round Top, Devil's Den and Cemetery Ridge saw fierce fighting in July 1863 at this small Pennsylvania town ~ This three-day Pennsylvania battle in July 1863 ended Lee's second invasion of the North ~ Pickett's Charge failed on the last day here ~ Lincoln gave a speech of about two minutes at this site that November ~ George Meade commanded the Union army at this battle ! July 1 to 3, 1863; Vicksburg fell on the 4th.
+Antietam; battle of antietam; sharpsburg ~ Union troops had found Lee's plans wrapped around cigars days before this Maryland battle of 1862, the bloodiest single day in U.S. history ~ This September 1862 battle was the bloodiest single day in American history ~ It opened the way for the Emancipation Proclamation ~ Southerners named this Maryland battle Sharpsburg ! North named battles for water (Antietam Creek), South for towns (Sharpsburg).
+Appomattox; appomattox court house ~ In a borrowed parlor in this Virginia village, Robert E. Lee, in full dress uniform, surrendered to a mud-spattered Ulysses S. Grant ~ Lee surrendered to Grant in this Virginia village on April 9, 1865 ~ Wilmer McLean owned the parlor where the surrender took place in this village ~ Joshua Chamberlain received the formal surrender of arms at this place ! McLean's houses: the war began in his front yard at Bull Run and ended in his parlor.
+Fort Sumter; sumter ~ At 4:30 in the morning on April 12, 1861, Confederate guns opened fire on this island post in Charleston Harbor, and the Civil War began ~ The first shots of the war hit this fort in Charleston Harbor ~ P.G.T. Beauregard ordered the April 1861 bombardment of this fort ~ Union major Robert Anderson gave up this post after a 34-hour shelling ! Sumter started it in South Carolina, first state to secede.
+Stonewall Jackson; thomas jackson; thomas j jackson; jackson; thomas stonewall jackson ~ A former professor at the Virginia Military Institute, this general earned a solid nickname at Bull Run for holding his ground ~ This Confederate general got his nickname at First Bull Run ~ His own men shot him by mistake at Chancellorsville ~ After he lost his left arm, Lee said he himself had lost his right ! Stood like a stone wall in 1861; felled by friendly fire in 1863.
+# American women | U.S. history
+Harriet Tubman; tubman ~ After escaping slavery in Maryland in 1849, she went back again and again to lead others out, and later scouted for the Union army ~ Known as Moses, she guided enslaved people north on the Underground Railroad ~ She helped lead the Combahee River raid during the Civil War ~ Born Araminta Ross in Maryland, she made about 13 rescue trips ! Moses led his people out of bondage, and Tubman led hers.
+Susan B. Anthony; susan anthony; anthony ~ Fined 100 dollars for the crime of voting in 1872, this reformer from Rochester refused to pay and never did ~ She was arrested for voting in Rochester in 1872 ~ She was the first real woman on a circulating U.S. coin, a 1979 dollar ~ The 19th Amendment is nicknamed for this ally of Elizabeth Cady Stanton ! Anthony and Stanton: the pair behind the 19th.
+Eleanor Roosevelt ~ The longest-serving first lady, she held her own press conferences for women reporters and later helped write a global charter of rights ~ This first lady chaired the UN commission that drafted the Universal Declaration of Human Rights ~ She wrote a newspaper column called "My Day" ~ She resigned from the DAR when it barred Marian Anderson from Constitution Hall ! Theodore's niece, Franklin's wife, the UN's human rights voice.
+Sandra Day O'Connor; oconnor; o'connor; sandra day oconnor ~ Near the top of her class at Stanford Law but offered only secretarial work, she became the first woman on the Supreme Court in 1981 ~ In 1981 she became the first woman on the Supreme Court ~ This Reagan appointee grew up on the Lazy B ranch in Arizona and New Mexico ~ She was once majority leader of the Arizona Senate ! O'Connor 1981, Ginsburg 1993.
+Jeannette Rankin; rankin ~ Elected to Congress from Montana in 1916, before women could vote nationwide, this pacifist voted against entering World War I ~ In 1916 she became the first woman elected to Congress ~ She voted against entering both world wars ~ This Montana representative cast the only vote against war with Japan ! Rankin was first in rank, from Montana, and always against war.
+# American eras | U.S. history
+Louisiana Purchase; the louisiana purchase ~ Jefferson's envoys went to Paris hoping to buy New Orleans and came home in 1803 with this deal, which doubled the size of the country ~ This 1803 deal with Napoleon roughly doubled the size of the country ~ The price was 15 million dollars, or about four cents an acre ~ Lewis and Clark set out to explore the land gained in this deal ! 1803: Napoleon needed cash after losing Haiti.
+Prohibition ~ For 13 years, from 1920 to 1933, the Constitution itself banned making and selling alcohol, a period that made Al Capone rich ~ The 18th Amendment began this dry era and the 21st ended it ~ The Volstead Act enforced this policy ~ Speakeasies and bootleggers thrived during this period from 1920 to 1933 ! 18 starts it, 21 (the drinking age) ends it.
+New Deal; the new deal ~ Promised in Franklin Roosevelt's 1932 convention speech, this burst of agencies and programs aimed at relief, recovery and reform ~ FDR's program included the CCC, the WPA and the TVA ~ This set of 1930s programs produced Social Security and the FDIC ~ It began with a burst of laws in a president's first hundred days ! Square Deal is Theodore, New Deal is Franklin, Fair Deal is Truman.
+Teapot Dome; teapot dome scandal ~ Before Watergate, this was the byword for corruption: a 1920s Cabinet member took bribes to lease Navy oil reserves in Wyoming ~ This oil lease scandal stained the Harding administration ~ Interior Secretary Albert Fall went to prison over this affair ~ It is named for a Wyoming oil field with an odd rock formation ! Fall took the fall under Harding.
+Seward's Folly; alaska purchase; alaska; the alaska purchase; sewards folly ~ Some called it a polar bear garden, but this 1867 deal brought the U.S. a vast northern territory from Russia for about 2 cents an acre ~ Critics gave this mocking name to an 1867 land deal with Russia ~ The price was 7.2 million dollars, or about two cents an acre ~ Lincoln's secretary of state, still serving under Andrew Johnson, arranged this purchase ! Alaska at two cents an acre; Louisiana was four.
+# World capitals | Geography
+Canberra ~ Sydney and Melbourne each wanted to be the capital of Australia, so this inland city was planned and built between them instead ~ This planned city is the capital of Australia ~ It was chosen as a compromise between Sydney and Melbourne ~ American architect Walter Burley Griffin won the contest to design this capital ! Not Sydney. Not Melbourne. Canberra, in between.
+Ottawa ~ Once a rough lumber town, this city is now a national capital, where people skate to work on the frozen Rideau Canal ~ The Rideau Canal runs through this national capital ~ Queen Victoria chose this Ontario city as Canada's capital ~ This capital was once called Bytown ! Canada's capital is not Toronto; it is on the Quebec border.
+Reykjavik ~ Heated by hot springs and home, with its suburbs, to more than half of its island nation's people, this is the world's northernmost national capital ~ It is the northernmost capital of a sovereign state ~ Reagan and Gorbachev held a 1986 summit in this capital ~ Bobby Fischer beat Boris Spassky in this city in 1972 ~ Its name means "smoky bay" ! Iceland's smoky bay: hot springs steam, not smoke.
+Wellington ~ Known for strong winds and steep hills, this capital faces Cook Strait at the bottom of New Zealand's North Island ~ This capital sits at the southern tip of New Zealand's North Island ~ Named for the victor of Waterloo, it lies on Cook Strait ~ Its government building is nicknamed the Beehive ! Not Auckland. Waterloo's winner got the capital.
+Ulaanbaatar; ulan bator; ulan batar ~ Traditional felt tents called gers still ring this capital of Mongolia, often ranked as the coldest national capital in the world ~ The capital of Mongolia, its name means "Red Hero" ~ It is often called the coldest national capital ~ The Trans-Mongolian Railway links this city to Moscow and Beijing ! Ulaan = red: a name from its Soviet-allied days.
+# Rivers | Geography
+Nile; the nile; nile river ~ Flowing north for more than 4,000 miles, this African river forms where the Blue and the White meet at Khartoum ~ This river's Blue and White branches meet at Khartoum ~ The Aswan High Dam holds back this river ~ Lake Nasser is on this river, long called the world's longest ~ It empties into the Mediterranean through a delta near Alexandria ! Blue from Ethiopia, White from Lake Victoria; they meet in Khartoum.
+Danube; the danube; danube river ~ Europe's second-longest river, it rises in Germany's Black Forest and passes through ten countries, more than any other river ~ This river flows through four national capitals, including Vienna and Budapest ~ It rises in the Black Forest and ends in the Black Sea ~ Johann Strauss II wrote a famous waltz about this river ~ Bratislava and Belgrade are on this river ! Black to Black: Black Forest to Black Sea, through Vienna, Bratislava, Budapest and Belgrade.
+Mekong; the mekong; mekong river ~ From the Tibetan Plateau, this river runs about 2,700 miles through six countries before reaching its rice-growing delta in Vietnam ~ This river flows through Laos, Cambodia and Vietnam to the South China Sea ~ Phnom Penh and Vientiane lie on this river ~ Its lower basin includes Tonle Sap lake ! Vientiane and Phnom Penh: two capitals, one Mekong.
+Tigris; the tigris; tigris river ~ Saddam Hussein built palaces beside this river, which flows through Baghdad and later joins the Euphrates near the Persian Gulf ~ Baghdad stands on this river ~ With the Euphrates, it bounded ancient Mesopotamia ~ Mosul and the ruins of Nineveh lie along this river ! Tigris is the eastern one, through Baghdad; the Euphrates passed Babylon.
+Orinoco; the orinoco; orinoco river ~ Columbus met this river's flow of fresh water in 1498 and guessed a continent lay behind it; most of its course is in Venezuela ~ This is the great river of Venezuela ~ Enya sang of sailing away on a flow with this name ~ Angel Falls lies in the basin of this South American river ! Enya + Venezuela = Orinoco.
+# Islands | Geography
+Greenland ~ About 80 percent of the world's largest island lies under ice, and its people govern themselves within the Kingdom of Denmark ~ It is the world's largest island ~ It is an autonomous territory of the Kingdom of Denmark, with its capital at Nuuk ~ Erik the Red gave this icy place an inviting name ! Erik the Red called it green; it is mostly white, and Danish.
+Madagascar ~ Split from India about 88 million years ago, this island off Africa has wildlife found nowhere else, including lemurs and most baobab species ~ Lemurs live in the wild only on this large island and nearby islands ~ Its capital is Antananarivo ~ The Mozambique Channel separates this country from mainland Africa ~ It is the fourth-largest island in the world ! Lemurs + baobabs + Antananarivo.
+Sicily ~ Greeks, Arabs and Normans all ruled this triangular island at the toe of Italy's boot, where Mount Etna still erupts ~ Mount Etna rises on this largest Mediterranean island ~ The Strait of Messina separates it from the Italian mainland ~ Archimedes lived in Syracuse on this island ~ Palermo is its capital ! Italy's boot kicks Sicily.
+Sri Lanka; ceylon ~ In 1960 Sirimavo Bandaranaike of this island nation off the tip of India, then called Ceylon, became the world's first female prime minister ~ This island nation was known as Ceylon until 1972 ~ The Tamil Tigers fought a long civil war here ~ The teardrop-shaped island south of India has its legislative capital at Sri Jayawardenepura Kotte ! Ceylon tea, India's teardrop.
+Hispaniola ~ Columbus built his first settlement in the Americas on this Caribbean island, now divided between Haiti and the Dominican Republic ~ Haiti and the Dominican Republic share this island ~ Columbus founded La Isabela on this island ~ It is the second-largest island in the Caribbean, after Cuba ! Hispaniola = two nations; French-speaking in the west, Spanish in the east.
+# High and dry | Geography
+Kilimanjaro; mount kilimanjaro; mt kilimanjaro ~ Hikers need no ropes to climb this dormant volcano in Tanzania, which rises alone from the plains to 19,341 feet, the highest point in Africa ~ It is Africa's highest mountain ~ Kibo is the highest cone of this Tanzanian volcano ~ Hemingway wrote a story about this mountain's snows ! Tallest in Africa, in Tanzania, near the Kenyan border.
+Gobi; gobi desert; the gobi ~ Winter can bring 40 below zero and a dusting of snow on the dunes to this cold desert of southern Mongolia and northern China ~ This cold desert spreads over southern Mongolia and northern China ~ Roy Chapman Andrews found dinosaur eggs in this desert in the 1920s ~ Bactrian camels, the two-humped kind, live wild in this desert ! Two humps, freezing nights, dinosaur eggs: Gobi.
+Atacama; atacama desert; the atacama ~ Some weather stations in this Chilean desert have gone years without rain, and NASA uses it as a stand-in for Mars ~ This Chilean desert is the driest nonpolar desert on Earth ~ Its clear skies make it home to the ALMA telescopes ~ Nitrate riches in this desert led to the War of the Pacific ! Atacama: Chile's dry strip, where even telescopes stay dry.
+Aconcagua; mount aconcagua ~ At nearly 23,000 feet, this peak in Argentina is the highest in the world outside Asia, though its northern route needs little technical climbing ~ It is the highest mountain outside Asia ~ This Andean peak in Argentina is the tallest in the Americas ~ It is the South American member of the Seven Summits ! A for Argentina, Andes and Aconcagua.
+Denali; mount mckinley; mt mckinley; mckinley ~ Measured from base to top, this Alaskan mountain is taller than Everest, and its 20,310-foot summit is the highest in North America ~ This Alaskan peak is North America's highest ~ Its name from the Koyukon language means "the high one" ~ Federal maps used an Ohio-born president's name for this peak from 1917 to 2015, and again since 2025 ! The high one; the name dispute is between Alaska and Ohio.
+# U.S. states | Geography
+Nebraska ~ Senator George Norris wore out two sets of tires in 1934 urging voters in this Great Plains state to adopt a one-house legislature ~ It is the only state with a one-house legislature ~ Its capital is Lincoln ~ The nickname of this state is the Cornhusker State ~ Willa Cather set "My Antonia" on the prairie of this state ! Unicameral = Nebraska: one house on the prairie.
+Maine ~ Lobster, lighthouses and Stephen King all come from this state, the only one that borders just one other state ~ It is the only state that borders exactly one other state ~ Acadia National Park is in this state ~ It split from Massachusetts in 1820 as part of the Missouri Compromise ~ Its capital is Augusta ! One syllable, one neighbor (New Hampshire).
+Delaware ~ On December 7, 1787, this small state voted 30 to 0 to ratify the Constitution, and its license plates still boast about being first ~ It was the first state to ratify the Constitution ~ Caesar Rodney's ride is honored on this state's quarter ~ More than half of Fortune 500 companies are incorporated in this small state ~ Its capital is Dover ! The First State: December 7, 1787.
+Kentucky ~ Abraham Lincoln and Jefferson Davis were born less than a year and about 100 miles apart in this state of bourbon and bluegrass ~ Both Lincoln and Jefferson Davis were born in this state ~ Its capital is Frankfort ~ Mammoth Cave, the longest known cave system, is here ~ The Bluegrass State, it is home to Churchill Downs ! Two rival presidents, one state of birth.
+Wyoming ~ Home to most of Yellowstone, this state has fewer people than any other, but it was first to let women vote, back when it was a territory ~ It is the least populous state ~ It was the first to give women the vote, as a territory in 1869 ~ Devils Tower, the first national monument, is in this state ~ Its capital is Cheyenne ! The Equality State: fewest people, first votes for women.
+# African nations | Geography
+Ethiopia; abyssinia ~ This nation, where legend says a goatherd discovered coffee, was led until 1974 by Haile Selassie, whom Rastafarians revere ~ Haile Selassie was the last emperor of this country ~ It was once known as Abyssinia ~ It beat Italy at the Battle of Adwa in 1896 ~ The African Union has its headquarters in this nation's capital, Addis Ababa ! Adwa + Addis + Selassie; and coffee began here.
+Liberia ~ Settled from 1822 by freed Black Americans, this West African republic named its capital, Monrovia, for a U.S. president ~ Freed Americans founded this country, whose capital honors James Monroe ~ Ellen Johnson Sirleaf, Africa's first elected female head of state, led this country ~ Its flag looks like the American one with a single star ! Liberty + Monrovia: the U.S. link in West Africa.
+Lesotho ~ Called the Kingdom in the Sky, this mountainous country is one of only three in the world completely surrounded by a single other nation ~ This mountain kingdom is completely surrounded by South Africa ~ Its capital is Maseru ~ All of this country lies more than 1,000 meters above sea level ! Three enclaves: Lesotho, San Marino and Vatican City.
+Mali ~ On his way to Mecca in 1324, Mansa Musa of this West African empire gave away so much gold in Cairo that its value fell for years ~ Timbuktu is in this West African country ~ Mansa Musa, famed for his gold, ruled a medieval empire with this name ~ Its capital is Bamako ~ The Great Mosque of Djenne, built of mud brick, is here ! Mansa Musa's Mali: gold, Timbuktu, Bamako.
+Namibia ~ Shipwrecks and whale bones litter the Skeleton Coast of this country, once a German colony and later run by South Africa until 1990 ~ This former German colony is home to the Skeleton Coast ~ Its capital is Windhoek ~ It won independence from South Africa in 1990 ~ The Caprivi Strip is a narrow arm of this country ! Namib Desert + German street names = Namibia.
+# Shakespeare | Literature
+Hamlet ~ To be or not to be is the question for this gloomy Danish prince, who holds poor Yorick's skull and puts off his revenge ~ This prince of Denmark sees his father's ghost at Elsinore ~ Ophelia, Polonius and Laertes are a doomed family in this play ~ Rosencrantz and Guildenstern are sent to spy in this play ~ It is Shakespeare's longest play ! Skull (Yorick), ghost, Denmark: Hamlet.
+Macbeth; the scottish play ~ Pushed on by his ambitious wife, this Scottish general murders King Duncan, and soon she is trying to scrub imaginary blood from her hands ~ Three witches tell this Scottish general he will be king ~ Actors call this drama "the Scottish play" for luck ~ Banquo's ghost spoils a banquet in this tragedy ~ Birnam Wood comes to Dunsinane in this play ! Witches, daggers, Scotland; Macduff ends it.
+The Tempest; tempest ~ Often read as Shakespeare's farewell to the stage, this play has the exiled duke Prospero raise a storm to wreck his enemies' ship ~ Prospero, Miranda and Caliban are on an island in this play ~ The spirit Ariel serves a magician in this late romance ~ The phrase "brave new world" comes from this play ~ It inspired the 1956 sci-fi film "Forbidden Planet" ! A tempest wrecks the ship; Prospero gives up his magic.
+Othello ~ Beware the green-eyed monster, warns Iago, even as he tricks this Venetian general into believing his wife has been unfaithful ~ Iago poisons this Moorish general's mind against Desdemona ~ A lost handkerchief drives the plot of this tragedy ~ Set in Venice and Cyprus, this play became a Verdi opera ! Iago + handkerchief + jealousy, the "green-eyed monster".
+Twelfth Night ~ If music be the food of love, play on, says Duke Orsino to open this comedy of shipwrecked twins and mistaken identity in Illyria ~ Viola, shipwrecked in Illyria, disguises herself as Cesario in this comedy ~ Malvolio is tricked into wearing yellow stockings in this play ~ Sir Toby Belch appears in this comedy named for the end of the Christmas season ! Viola + Sebastian = twins; Malvolio = yellow stockings.
+# British novels | Literature
+Pride and Prejudice ~ A truth universally acknowledged about rich single men opens this 1813 novel, in which Elizabeth Bennet turns down Mr. Darcy the first time ~ Elizabeth Bennet spars with Mr. Darcy in this novel ~ Pemberley is a grand estate in this 1813 book ~ Mr. Collins and Mr. Wickham trouble a family of five daughters in this novel ! Pride is Darcy, prejudice is Lizzy (and the other way round).
+Frankenstein ~ Mary Shelley was a teenager in the gloomy summer of 1816 when she dreamed up this tale of a scientist and the creature he abandons ~ Mary Shelley began this novel during a ghost story contest at Lake Geneva ~ Its subtitle is "The Modern Prometheus" ~ Its frame story is told by the Arctic explorer Robert Walton ! Frankenstein is the maker, not the monster.
+Charles Dickens; dickens ~ Sent to work in a blacking factory at 12 when his father went to debtors' prison, he later filled his novels with orphans and injustice ~ He created Pip, Miss Havisham and Magwitch ~ He wrote about Jarndyce and Jarndyce, an endless court case ~ His last novel, about Edwin Drood, was left unfinished ~ His pen name early on was Boz ! Great Expectations = Pip; Bleak House = Jarndyce; Hard Times = Gradgrind.
+Middlemarch ~ Virginia Woolf called this long novel by George Eliot one of the few English novels written for grown-up people ~ Dorothea Brooke marries the dry scholar Casaubon in this novel ~ George Eliot subtitled this book "A Study of Provincial Life" ~ The ambitious doctor Tertius Lydgate is a main figure in this 1870s novel ! Eliot (Mary Ann Evans) + Dorothea + middle England.
+Thomas Hardy; hardy ~ A stonemason's son from Dorset, he set tragic novels in a region he called Wessex; his heart is buried there and his ashes in Westminster Abbey ~ He set his novels in Wessex, among them one about Tess ~ His characters include Jude Fawley and Bathsheba Everdene ~ After harsh reviews of "Jude the Obscure", he turned to poetry ! Hardy is hard on everyone: Tess, Jude, the Mayor of Casterbridge.
+# American writers | Literature
+Mark Twain; twain; samuel clemens; clemens ~ Once a Mississippi riverboat pilot, this white-suited humorist sent Huck and Jim down that same river on a raft ~ Samuel Clemens took this pen name from a riverboat call for two fathoms ~ He was born and died in years when Halley's Comet appeared ~ He wrote about a Connecticut Yankee at Camelot ~ His jumping frog story made him famous ! Twain = two; Hannibal, Missouri; Halley's Comet, 1835 and 1910.
+Herman Melville; melville ~ This former whaler died nearly forgotten in 1891, decades before critics decided his novel about Captain Ahab was a masterpiece ~ He sent Captain Ahab after a white whale ~ He wrote about Bartleby, who would prefer not to ~ "Billy Budd" was published long after his death ~ He dedicated his great novel to Nathaniel Hawthorne ! Whale, scrivener, sailor: Moby-Dick, Bartleby, Billy Budd.
+F. Scott Fitzgerald; fitzgerald; f scott fitzgerald ~ He and his wife Zelda lived the wild parties of the 1920s, and he wrote about a mysterious millionaire on Long Island who threw them ~ He wrote of Nick Carraway and Daisy Buchanan ~ He named the Jazz Age ~ "Tender Is the Night" and "This Side of Paradise" are his ~ He was named for a distant relative who wrote "The Star-Spangled Banner" ! Francis Scott Key Fitzgerald: Gatsby, Zelda, the Jazz Age.
+Zora Neale Hurston; hurston ~ Raised in the all-Black town of Eatonville, Florida, this Harlem Renaissance writer collected folklore and wrote about Janie Crawford's three marriages ~ She told Janie Crawford's story in "Their Eyes Were Watching God" ~ She trained in anthropology under Franz Boas ~ Alice Walker helped revive this Eatonville author's fame in the 1970s ! Harlem Renaissance + Florida folklore + Janie.
+William Faulkner; faulkner ~ This Nobel laureate from Oxford, Mississippi, wrote sentences that run for pages and set most of his fiction in one invented county ~ He invented Yoknapatawpha County ~ The Compson family falls apart in one of his 1929 novels ~ Addie Bundren's burial journey is the plot of his "As I Lay Dying" ~ This Mississippi author won the 1949 Nobel Prize in Literature ! The county nobody can spell belongs to Faulkner.
+# Poets | Literature
+Robert Frost; frost ~ Blinded by sun glare at Kennedy's inauguration, this New England poet of snowy woods and stone walls recited from memory instead ~ He wrote of two roads diverging in a wood ~ He recited "The Gift Outright" at Kennedy's 1961 inauguration ~ He won four Pulitzer Prizes for poetry, the most of any poet ~ "Mending Wall" and "Birches" are by this New England poet ! Frost = New England, snowy woods, stone walls.
+Emily Dickinson; dickinson ~ After her death in 1886, her sister found hundreds of poems in a chest in Amherst, sewn into little booklets and full of dashes ~ The "Belle of Amherst", she published only about ten of her nearly 1,800 poems ~ She loved dashes and mostly left her poems untitled ~ This recluse wrote of Death kindly stopping for her ! Amherst, dashes, white dress.
+Langston Hughes; hughes ~ A leading voice of the Harlem Renaissance, he brought the rhythms of jazz and blues to poetry and asked about a dream deferred ~ His poem "Harlem" asks what happens to a dream deferred ~ "The Negro Speaks of Rivers" is an early poem by this writer ~ Lorraine Hansberry took the title "A Raisin in the Sun" from his work ! Dream deferred, raisin in the sun, Harlem.
+T. S. Eliot; eliot; ts eliot; t s eliot ~ By day a London banker, this American-born poet called April the cruelest month in a 1922 landmark that Ezra Pound helped cut ~ He wrote "The Waste Land" ~ Born in St. Louis, he became a British subject in 1927 ~ His book of light verse became the musical "Cats" ~ J. Alfred Prufrock is his hesitant hero ! From Waste Land to Cats, by way of Prufrock.
+Percy Bysshe Shelley; shelley; percy shelley ~ Expelled from Oxford for a pamphlet on atheism, this Romantic wrote of a shattered statue of a king of kings and drowned at 29 ~ He wrote "Ozymandias", about a ruined statue in the desert ~ He drowned off Italy in 1822 ~ His odes include "To a Skylark" and "Ode to the West Wind" ~ "Adonais" is his elegy for Keats ! Shelley: skylark, west wind, Ozymandias. Keats: nightingale, urn, autumn.
+# World literature | Literature
+Don Quixote; quixote ~ Driven mad by reading too many tales of chivalry, this aging Spanish gentleman puts on rusty armor and attacks some windmills ~ This Spanish knight tilts at windmills ~ Sancho Panza rides a donkey beside this would-be hero ~ His horse is Rocinante and his lady is Dulcinea ~ "Man of La Mancha" is based on his story ! Cervantes, 1605 and 1615; quixotic = nobly impractical.
+Leo Tolstoy; tolstoy ~ A Russian count who wrote of Anna Karenina and Napoleon's invasion, he later gave up luxury, dressed like a peasant and inspired Gandhi ~ He wrote "War and Peace" ~ He opened a novel by saying that happy families are all alike ~ This Russian count died at the railway station of Astapovo in 1910 ~ His estate was Yasnaya Polyana ! Tolstoy: war, peace, Anna. Dostoevsky: crime, brothers, idiot.
+The Divine Comedy; divine comedy; inferno; dantes inferno; dante's inferno ~ Abandon all hope, reads the gate in this 14th-century poem, whose author walks through nine circles of Hell on his way to Paradise ~ Dante travels through Hell, Purgatory and Heaven in this work ~ Virgil and then Beatrice act as guides in this poem ~ It has 100 cantos written in terza rima ! Virgil guides through Hell; Beatrice leads to Paradise.
+Gabriel Garcia Marquez; garcia marquez; marquez ~ In the most famous novel by this Colombian, a colonel facing a firing squad recalls the day his father took him to discover ice ~ He told the story of the Buendia family of Macondo ~ This Colombian, nicknamed Gabo, won the 1982 Nobel Prize ~ He is a master of magical realism, as in "One Hundred Years of Solitude" ! Macondo = Marquez = magical realism.
+Things Fall Apart ~ Okonkwo, a proud wrestler and yam farmer, sees his Nigerian village upended by missionaries in this 1958 novel by Chinua Achebe ~ Chinua Achebe's 1958 novel follows Okonkwo ~ Its title comes from Yeats's poem "The Second Coming" ~ This novel shows an Igbo village in Nigeria as missionaries arrive ! Yeats gave the title; Achebe gave Okonkwo.
+# Children's books | Literature
+Lewis Carroll; carroll; charles dodgson; dodgson ~ This shy Oxford mathematician first told the tale of a white rabbit and a mad tea party to the Liddell sisters on a boat trip in 1862 ~ This Oxford mathematician sent Alice down a rabbit hole ~ His real name was Charles Lutwidge Dodgson ~ "Jabberwocky" and "The Hunting of the Snark" are nonsense poems by him ! Dodgson the don became Carroll the storyteller.
+Charlotte's Web; charlottes web ~ Some pig, terrific, radiant and humble are the words that save Wilbur from the butcher in this 1952 farm story by E.B. White ~ A spider saves a pig named Wilbur in this 1952 book ~ E.B. White wrote it, as well as "Stuart Little" ~ Fern Arable and Templeton the rat are characters in this story ! White as a web: E.B. White.
+C. S. Lewis; cs lewis; c s lewis; lewis ~ This Belfast-born Oxford scholar sent four children through a wardrobe into a snowy land ruled by a witch and saved by a lion ~ He created Narnia ~ This friend of Tolkien belonged to the Inklings ~ He wrote "The Screwtape Letters", from a senior devil to his nephew ~ He died on November 22, 1963, the day Kennedy was shot ! Lewis = lion and wardrobe; Tolkien = ring. Same pub.
+Little Women ~ Christmas without presents opens this 1868 novel, set in Civil War Massachusetts, about four sisters whose father is away with the army ~ Meg, Jo, Beth and Amy March are the sisters in this novel ~ Louisa May Alcott drew on her own family in Concord for this book ~ Laurie is the boy next door in this 1868 novel ! Jo writes, Beth dies, Amy marries Laurie.
+The Wind in the Willows; wind in the willows ~ Kenneth Grahame first told his son these stories of a timid Mole, a boating Rat and a Toad with a reckless love of motorcars ~ Mole, Ratty, Badger and Mr. Toad are the heroes of this 1908 book ~ Kenneth Grahame wrote this English riverbank tale ~ A.A. Milne turned part of this book into the play "Toad of Toad Hall" ! Grahame's gang: Mole, Rat, Toad, Badger.
+# Painters | Arts and music
+Vincent van Gogh; van gogh ~ He made about 900 paintings in roughly ten years, including swirling night skies and sunflowers, but found little success before his death at 37 ~ He painted "The Starry Night" while in an asylum at Saint-Remy ~ His brother Theo, an art dealer, supported him ~ He made a series of sunflower paintings to decorate a room for Gauguin ~ He sold very few works in his life and died in 1890 ! Theo, sunflowers, Arles, ear.
+Claude Monet; monet ~ As his eyesight clouded with cataracts, this Impressionist kept painting the pond, the Japanese bridge and the water lilies in his own garden ~ He painted water lilies again and again at Giverny ~ His "Impression, Sunrise" gave a movement its name ~ He made series of haystacks and of Rouen Cathedral in changing light ! Monet = water lilies; Manet = Olympia and the bar.
+Johannes Vermeer; vermeer; jan vermeer ~ This Dutch master of quiet, sunlit rooms left only about three dozen works, among them a girl in a blue and yellow turban ~ He painted "Girl with a Pearl Earring" ~ This artist from Delft left only about three dozen paintings ~ "The Milkmaid" and "The Art of Painting" are by this Dutch master ~ His painting "The Concert" was stolen from Boston's Gardner Museum in 1990 ! Delft, window on the left, a woman in quiet light.
+Diego Velazquez; velazquez ~ Court painter to Spain's Philip IV, he put a princess, her maids, a dog and himself with brush in hand into one puzzling 1656 canvas ~ He put himself at the easel in "Las Meninas" ~ He was court painter to Philip IV of Spain ~ His portrait of Pope Innocent X inspired Francis Bacon ! Las Meninas is in the Prado, with the painter in the picture.
+Artemisia Gentileschi; gentileschi; artemisia ~ Long overlooked, this Italian Baroque painter showed strong women from the Bible and myth, most famously Judith with a sword in hand ~ This Baroque painter showed Judith beheading Holofernes ~ In 1616 she became the first woman admitted to Florence's Academy of Design ~ Her father Orazio, a follower of Caravaggio, was also a painter ! Judith + Holofernes + a woman painter in the 1600s.
+# Composers | Arts and music
+Ludwig van Beethoven; beethoven ~ At the 1824 premiere of his Ninth Symphony, this composer had to be turned around to see the applause he could no longer hear ~ He kept composing after going deaf, including his Ninth Symphony ~ He wrote only one opera, "Fidelio" ~ He withdrew the dedication of his "Eroica" to Napoleon ~ Schiller's "Ode to Joy" ends one of his symphonies ! Third = Eroica, Fifth = fate, Sixth = Pastoral, Ninth = Choral.
+Wolfgang Amadeus Mozart; mozart ~ He was touring Europe's courts at six, wrote more than 600 works, and left his Requiem unfinished when he died in Vienna at 35 ~ This child prodigy from Salzburg died at 35 with his Requiem unfinished ~ He wrote "The Magic Flute" and "Don Giovanni" ~ Kochel numbers catalog the works of this composer ! K. numbers = Mozart; BWV = Bach.
+Antonio Vivaldi; vivaldi ~ This red-haired Venetian priest wrote about 500 concertos, including four violin concertos that take listeners from spring to winter ~ He wrote "The Four Seasons" ~ He was nicknamed the Red Priest ~ He taught violin at a Venice home for abandoned girls ! Red hair, holy orders, Venice, four violin concertos.
+Igor Stravinsky; stravinsky ~ The first Paris audience jeered and shouted during this Russian's 1913 ballet about a girl who dances herself to death for spring ~ His "The Rite of Spring" caused an uproar in Paris in 1913 ~ He wrote "The Firebird" and "Petrushka" for Diaghilev ~ This Russian-born composer is buried on Venice's island cemetery ! Firebird, Petrushka, Rite: 1910, 1911, 1913.
+Antonin Dvorak; dvorak ~ A butcher's son from Bohemia, he came to New York in 1892 to run a conservatory and there wrote his Symphony From the New World ~ This Czech wrote the "New World" Symphony while living in America ~ He spent the summer of 1893 in Spillville, Iowa ~ He wrote the opera "Rusalka" and a set of "Slavonic Dances" ! The New World Symphony is number 9, by a Czech in New York.
+# At the opera | Arts and music
+Carmen ~ Love is a rebellious bird, sings this free-spirited factory worker, who drops the soldier Don Jose for a bullfighter in an 1875 opera ~ Bizet's heroine works in a cigarette factory in Seville ~ The Habanera and the Toreador Song come from this opera ~ Don Jose kills this title character outside a bullring ! Bizet died three months after the premiere, before it was a hit.
+La Boheme; boheme ~ A knock on the door for a light for her candle brings Mimi together with a struggling poet in this 1896 opera by Puccini ~ Mimi and Rodolfo fall in love in a Paris garret in this opera ~ The musical "Rent" is based on this Puccini work ~ The seamstress heroine dies of tuberculosis in this 1896 opera ! Mimi in Rent, Mimi in Boheme.
+Aida ~ An Egyptian general loves an enslaved Ethiopian princess in this Verdi opera, known for a Triumphal March that has featured live elephants ~ Verdi set this opera in ancient Egypt ~ It had its premiere in Cairo in 1871 ~ The title Ethiopian princess dies sealed in a tomb with Radames ! Egypt, elephants, Triumphal March.
+Richard Wagner; wagner ~ His four-opera cycle about a magic ring takes about 15 hours to perform and includes the famous Ride of the Valkyries ~ He wrote the four-opera "Ring" cycle ~ King Ludwig II of Bavaria was his patron ~ He built a festival theater at Bayreuth ~ His "Lohengrin" gives us "Here Comes the Bride" ! Ring = Rhinegold, Valkyrie, Siegfried, Twilight of the Gods.
+The Barber of Seville; barber of seville ~ Bugs Bunny shaved Elmer Fudd to music from this 1816 Rossini comedy, in which Figaro helps a count win the lovely Rosina ~ Figaro introduces himself in this Rossini opera ~ It is the prequel, by plot, to "The Marriage of Figaro" ~ Rossini is said to have written this comic opera in about two weeks ! Barber = Rossini; Marriage = Mozart. Same Figaro.
+# Architecture | Arts and music
+Frank Lloyd Wright; wright ~ He said buildings should belong to their settings, and proved it with a Pennsylvania house perched right over a waterfall ~ He designed Fallingwater over a Pennsylvania stream ~ New York's spiral Guggenheim Museum is his ~ Taliesin West, his winter home, is in Scottsdale, Arizona ~ He led the Prairie School ! Falling water, spiral ramp, desert camp.
+Antoni Gaudi; gaudi ~ He asked nature for his designs, and his great basilica in Barcelona, begun in 1882, was still being built a century after his death ~ He designed Barcelona's Sagrada Familia ~ Park Guell and Casa Mila are his ~ A tram killed this Catalan architect in 1926 ! Barcelona's curves are Gaudi's.
+Parthenon; the parthenon ~ Built in the age of Pericles, this temple on the Acropolis once held a giant gold and ivory statue of Athena ~ This Doric temple to Athena crowns the Acropolis ~ Lord Elgin took many of its sculptures to London ~ A Venetian shell blew up this building in 1687, when it held Turkish gunpowder ~ Nashville has a full-size copy of this temple ! Parthenon = Greek, Athena. Pantheon = Roman, dome, all the gods.
+Hagia Sophia; the hagia sophia ~ Justinian is said to have boasted that he had outdone Solomon when this vast domed church opened in Constantinople in 537 ~ Justinian built this great domed church in Constantinople ~ Its Greek name means "Holy Wisdom" ~ It became a mosque in 1453, a museum in 1935 and a mosque again in 2020 ! Church, mosque, museum, mosque: Istanbul's holy wisdom.
+I. M. Pei; pei; im pei; i m pei ~ Parisians howled in the 1980s when this Chinese-born American put a 71-foot glass pyramid in the courtyard of the Louvre ~ He designed the glass pyramid at the Louvre ~ Cleveland's Rock and Roll Hall of Fame is his ~ This Chinese-born architect designed the East Building of the National Gallery of Art ! Pei's pyramid in Paris.
+# Musicals and dance | Arts and music
+Hamilton ~ A biography read on vacation inspired this hip-hop musical about an immigrant founding father, a rival named Burr and a fatal duel ~ Lin-Manuel Miranda's musical tells of the first Treasury secretary ~ Ron Chernow's biography inspired this show ~ It won 11 Tony Awards in 2016 and the Pulitzer Prize for Drama ! Chernow's book, Miranda's beat.
+The Nutcracker; nutcracker ~ Critics were cool to this Tchaikovsky ballet in 1892, but its battle with the Mouse King and its Land of Sweets now sell out every December ~ The Sugar Plum Fairy dances in this Christmas ballet ~ It is based on a tale by E.T.A. Hoffmann ~ Tchaikovsky used the celesta in this 1892 ballet ! Clara (or Marie), a mouse king, a celesta.
+West Side Story ~ Tony and Maria fall in love at a dance and meet on a fire escape in this 1957 musical about rival New York street gangs ~ This musical moves "Romeo and Juliet" to New York gangs ~ Leonard Bernstein wrote its music and Stephen Sondheim its lyrics ~ The Jets and the Sharks clash in this 1957 show ! Tony and Maria = Romeo and Juliet.
+Oklahoma!; oklahoma ~ Rodgers and Hammerstein's first hit opened in 1943 with a cowboy strolling on and singing about a beautiful morning ~ This 1943 show was Rodgers and Hammerstein's first together ~ Agnes de Mille's dream ballet was a landmark in this musical ~ Curly and Laurey ride in a surrey in this show ! First R&H: Oklahoma!, 1943. Last: The Sound of Music, 1959.
+Martha Graham; graham ~ Called the Picasso of dance, she built a new style from sharp contractions, performed into her 70s and led her company until her death at 96 ~ This modern dance pioneer built her technique on contraction and release ~ She created the ballet "Appalachian Spring" to music by Copland ~ In 1976 she became the first dancer to receive the Presidential Medal of Freedom ! Contract and release; Copland and Appalachia.
+# Sculpture | Arts and music
+Michelangelo; michelangelo buonarroti ~ This Florentine thought of himself as a sculptor, yet spent four years on scaffolding painting the ceiling of the Sistine Chapel ~ He carved the 17-foot "David" from a single block of marble ~ He also painted the ceiling of the Sistine Chapel ~ The "Pieta" in St. Peter's is the only work he signed ~ He designed the dome of St. Peter's Basilica ! David, Pieta, ceiling, dome: Florence, then Rome.
+Auguste Rodin; rodin ~ This French sculptor's best-known bronze, a seated man with his chin on his hand, was first meant to sit above the Gates of Hell ~ He sculpted "The Thinker" ~ His "Gates of Hell" was inspired by Dante ~ "The Burghers of Calais" is by this Frenchman, the lover and teacher of Camille Claudel ! The Thinker began as Dante, sitting over the Gates of Hell.
+Alexander Calder; calder ~ The son and grandson of sculptors, this American engineer turned artist hung painted metal shapes on wires to drift in the breeze ~ This American invented the mobile ~ He made a miniature wire circus and performed with it ~ Marcel Duchamp coined the word for this artist's hanging, moving sculptures ! Calder's mobiles move; his stabiles stay.
+Gian Lorenzo Bernini; bernini ~ In marble that looks like flesh, this Baroque genius showed Daphne turning into a tree, and his fountains still fill the squares of Rome ~ He designed the great colonnade of St. Peter's Square ~ His "Apollo and Daphne" shows a nymph turning into a tree ~ The "Ecstasy of Saint Teresa" is by this Baroque master ! Bernini = Baroque in motion; his David is mid-throw.
+Constantin Brancusi; brancusi ~ In 1926 U.S. customs officers taxed this Romanian's sleek bronze bird as a kitchen utensil, and it took a trial to call it art ~ His "Bird in Space" led to a U.S. customs trial over whether it was art ~ This Romanian walked much of the way to Paris, by legend ~ "The Kiss" in stone and "Endless Column" are by this modernist sculptor ! Brancusi's bird beat the tax man in 1928.
+# Greek gods | Myth and belief
+Athena; minerva; athene ~ Patron of the city that gave the world the Parthenon, this goddess of wisdom and war sprang fully armed from her father's head ~ She was born fully armed from the head of Zeus ~ The owl and the olive tree were sacred to this goddess ~ She turned the weaver Arachne into a spider ~ Her Roman name is Minerva ! Head-born, so goddess of wisdom.
+Poseidon; neptune ~ Brother of Zeus and Hades, this bearded god could stir up storms and earthquakes with a stab of his three-pointed spear ~ This sea god carried a trident ~ His Roman counterpart is Neptune ~ He lost a contest with Athena to be patron of her city ~ He kept Odysseus from getting home after the blinding of his son Polyphemus ! Trident, horses, earthquakes, and a ten-year grudge.
+Hermes; mercury ~ The god of travelers, merchants and thieves, he also guided the dead to the underworld and ran messages in winged sandals ~ This messenger god wore winged sandals ~ His staff, twined with two snakes, is the caduceus ~ He invented the lyre from a tortoise shell on the day he was born ~ His Roman name is Mercury ! Two snakes = messenger god; one snake = Asclepius, medicine.
+Hephaestus; vulcan ~ Thrown from Mount Olympus as a baby for being lame, this god of fire became the smith who armed the other Olympians ~ This lame god worked the forge of Olympus ~ He was married to Aphrodite ~ He made the shield of Achilles ~ His Roman counterpart gives us the word volcano ! Fire, forge, limp: Vulcan's volcano.
+Persephone; proserpina; proserpine; kore ~ Picking flowers when the earth split open, this daughter of the harvest goddess was carried off to become queen of the underworld ~ Hades carried off this daughter of Demeter ~ Eating pomegranate seeds bound her to the underworld for part of each year ~ Her yearly return brings spring ! Pomegranate + Persephone; Demeter's grief = winter.
+# Greek heroes and tales | Myth and belief
+Achilles ~ The greatest Greek warrior at Troy, he sulked in his tent over a slight, then died when Paris shot an arrow into his one weak spot ~ This hero's one weak spot was his heel ~ His mother Thetis dipped him in the Styx ~ The Iliad opens with his rage ~ He killed Hector after his friend Patroclus died ! Heel, rage, Hector.
+Medusa ~ With snakes for hair and a stare that turned men to stone, this Gorgon was beheaded by a hero who watched her in his polished shield ~ Perseus cut off this Gorgon's head ~ A look at her turned people to stone ~ The winged horse Pegasus sprang from her blood ! Perseus used a mirror-bright shield; Pegasus flew out.
+Hercules; heracles ~ To atone for killing his family in a fit of madness, this son of Zeus had to complete twelve seemingly impossible labors ~ He performed twelve labors for King Eurystheus ~ His first labor was to kill the Nemean lion ~ A poisoned shirt from the centaur Nessus killed him ~ He cleaned the Augean stables by moving rivers ! Lion first, Cerberus last.
+Theseus ~ He volunteered as one of the youths sent to Crete as tribute, then killed the half-man, half-bull waiting in the Labyrinth ~ This hero of Athens killed the Minotaur ~ Ariadne gave him a thread to find his way out of the Labyrinth ~ His forgotten black sails led his father Aegeus to leap into the sea ! Thread in, thread out; the Aegean is named for his father.
+Tantalus ~ Standing in a pool that drains when he bends to drink, under fruit that lifts away when he reaches, this king suffers forever in Tartarus ~ His punishment was to reach forever for fruit and water he could not have ~ He served his son Pelops to the gods as a meal ~ An English verb for teasing with something out of reach comes from this king ! Tantalus is tantalized; Sisyphus rolls the rock; Ixion spins on the wheel.
+# Norse myth | Myth and belief
+Thor ~ This red-bearded Norse god, son of Odin, fought giants with a hammer that always came back to his hand and gave us a weekday ~ His hammer is Mjolnir ~ Goats pulled the chariot of this thunder god ~ Thursday is named for him ~ At Ragnarok he and the Midgard Serpent kill each other ! Hammer, goats, Thursday.
+Odin; woden; wotan ~ This Norse god gave up an eye for a drink from the well of wisdom and gathers half of those slain in battle in Valhalla ~ This one-eyed chief of the gods ruled from Valhalla ~ His ravens are Huginn and Muninn ~ His horse Sleipnir has eight legs ~ Wednesday is named for him ! He traded an eye for wisdom; Woden's day.
+Loki ~ Neither fully friend nor foe to the gods, this shape-shifter had a wolf, a giant serpent and the ruler of the dead as children ~ This shape-shifting trickster fathered the wolf Fenrir and Hel ~ He tricked blind Hodr into killing Baldur ~ He was the mother of Odin's eight-legged horse ! Loki causes it; others clean it up.
+Yggdrasil ~ An eagle sits at the top and a dragon gnaws the roots of this giant ash tree, which holds the nine worlds of Norse myth together ~ This great ash tree connects the nine worlds ~ The squirrel Ratatoskr runs up and down it carrying insults ~ Odin hung from this tree for nine nights to learn the runes ! Nine worlds, nine nights, one tree.
+Baldur; balder; baldr ~ The gods made a game of throwing things at this handsome son of Odin, since nothing could hurt him, until someone used mistletoe ~ Mistletoe was the one thing that could harm this beloved god ~ His mother Frigg made nearly everything swear not to hurt him ~ His death is an early step toward Ragnarok ! Mistletoe kills the best-loved god.
+# The Bible | Myth and belief
+Moses ~ Found in a basket among the reeds by Pharaoh's daughter, he grew up to lead the Israelites out of Egypt and across the Red Sea ~ He received the Ten Commandments on Mount Sinai ~ He heard God's voice from a burning bush ~ Zipporah was his wife and Aaron his brother ~ He saw the Promised Land from Mount Nebo but did not enter ! Bulrushes, bush, Red Sea, Sinai, Nebo.
+Solomon; king solomon ~ Asked by God for one wish, this king of Israel chose wisdom, and showed it when two women claimed the same baby ~ This king offered to cut a baby in two to find its mother ~ The Queen of Sheba tested him with hard questions ~ He built the First Temple in Jerusalem ~ He was the son of David and Bathsheba ! Wisdom, temple, Sheba.
+Revelation; book of revelation; apocalypse ~ The seven seals, the Beast and the battle of Armageddon all appear in this vision-filled final book of the New Testament ~ It is the last book of the New Testament ~ The Four Horsemen ride in this book ~ John wrote it on the island of Patmos ~ The number 666 appears in this book ! Singular: Revelation, not Revelations.
+Ruth; book of ruth ~ Whither thou goest, I will go, says this widow from Moab to her mother-in-law in the short Bible book that has her name ~ This Moabite widow told Naomi that she would go where Naomi went ~ She gleaned in the fields of Boaz and later married him ~ She was the great-grandmother of King David ! Ruth, Naomi, Boaz: gleaning.
+Methuselah ~ Genesis says this man lived 969 years, dying in the year of the Flood, so his name now stands for extreme old age ~ He lived 969 years, the longest life in the Bible ~ He was the grandfather of Noah ~ An ancient bristlecone pine in California has his name ! 969: the oldest man, the oldest tree.
+# Philosophers | Myth and belief
+Socrates ~ Found guilty of corrupting the youth of Athens, this philosopher calmly drank poison in 399 BC as his friends, though not Plato, looked on ~ He was sentenced to drink hemlock in 399 BC ~ He left no writings, so we know him mostly through Plato ~ His method of teaching by asking questions has his name ~ His wife was Xanthippe ! SPA: Socrates taught Plato, Plato taught Aristotle.
+Rene Descartes; descartes ~ Doubting everything he could, this French philosopher found one thing certain: since he was thinking, he had to exist ~ He reasoned "I think, therefore I am" ~ The x-y coordinate system is named for this Frenchman ~ He died in Stockholm while tutoring Queen Christina of Sweden ! Cartesian = Descartes: coordinates and cogito.
+Friedrich Nietzsche; nietzsche ~ A professor of Greek and Latin at 24, this German with a huge moustache wrote that what does not kill us makes us stronger ~ He wrote "Thus Spoke Zarathustra" ~ He declared that God is dead ~ This German gave us the idea of the Ubermensch ~ "Beyond Good and Evil" is one of his books ! Zarathustra, Ubermensch, moustache.
+Immanuel Kant; kant ~ Neighbors were said to set their clocks by the daily walk of this Prussian philosopher, who wrote three famous critiques ~ He wrote the "Critique of Pure Reason" ~ His categorical imperative tells us to act as if our rule were universal law ~ He spent almost his whole life in Konigsberg ! Kant critiques: pure reason, practical reason, judgment.
+Soren Kierkegaard; kierkegaard ~ Often writing under odd pen names, this 19th-century Dane said faith takes a leap and is called the father of existentialism ~ This Dane is often called the father of existentialism ~ He wrote "Fear and Trembling", about Abraham and Isaac ~ "Either/Or" is a work by this Copenhagen philosopher ! A great Dane: either/or, fear and trembling, leap of faith.
+# World religions | Myth and belief
+Ramadan ~ Because the Islamic calendar follows the Moon, this month of daytime fasting moves about 11 days earlier each year ~ Muslims fast from dawn to sunset during this month ~ Eid al-Fitr marks its end ~ It is the ninth month of the Islamic calendar ! Fast, then feast: Ramadan, then Eid al-Fitr.
+Sikhism; sikh; sikhi ~ Founded in Punjab by Guru Nanak around 1500, this faith runs free kitchens open to all, and many of its men wear turbans ~ Guru Nanak founded this religion in Punjab around 1500 ~ The Golden Temple in Amritsar is its holiest site ~ Its five Ks include uncut hair and a small sword called the kirpan ! Ten human gurus, five Ks, one Golden Temple.
+Yom Kippur; day of atonement ~ The holiest day of the Jewish year, it is spent in prayer and a 25-hour fast and ends with a long blast of the shofar ~ This is the Jewish Day of Atonement ~ It falls ten days after the start of Rosh Hashanah, counting inclusively ~ Sandy Koufax sat out a 1965 World Series game for this holy day ~ A 1973 war is named for this day ! Rosh Hashanah opens the ten days; Yom Kippur closes them.
+Vishnu ~ Often shown with blue skin, resting on a serpent, this Hindu preserver has come to Earth in forms such as Rama and Krishna ~ Rama and Krishna are avatars of this Hindu god ~ He is the preserver, alongside Brahma and Shiva ~ His wife is Lakshmi, goddess of wealth ! Brahma creates, Vishnu preserves, Shiva destroys.
+Zoroastrianism; zoroastrian; mazdaism ~ Once the state religion of Persia's great empires, this ancient faith sees life as a struggle between good and evil and tends sacred fires ~ This ancient Persian faith worships Ahura Mazda ~ The Parsis of India follow this religion ~ Its sacred texts are the Avesta, and fire is a holy symbol in it ! Zarathustra's faith; Freddie Mercury's family were Parsis.
+# Word origins | Words and pop culture
+Boycott; charles boycott ~ In 1880 Irish tenants refused to work for, serve or even speak to an English land agent, and his surname became this word for shunning ~ This word comes from an English land agent shunned by Irish tenants in 1880 ~ Rosa Parks inspired one of these against Montgomery's buses ~ The U.S. led one of these at the 1980 Moscow Olympics ! Captain Boycott got the first one.
+Quarantine ~ To keep out the plague, Venice made arriving ships wait at anchor for 40 days, or quaranta giorni, the source of this word ~ This word comes from the Venetian for forty days ~ Ships once waited at anchor under this rule to keep out plague ~ Apollo 11's crew went through 21 days of this after the Moon ! Quaranta = 40.
+Sandwich ~ The story goes that an 18th-century earl asked for meat between slices of bread so he could keep gambling, giving us this lunch staple ~ An earl who wanted to eat while busy at the gaming table gave his title to this food ~ A Kent town and a food share this name ~ The fourth man to hold this earldom was John Montagu ! Montagu, 4th Earl: meat, bread, cards.
+Robot ~ Czech writer Karel Capek gave the world this word in a 1920 play about artificial workers who rise up against their makers ~ Karel Capek's 1920 play "R.U.R." introduced this word ~ It comes from a Czech word for forced labor ~ Isaac Asimov wrote three laws for these machines to obey ! Czech robota = drudgery; the R in R.U.R. is Rossum's.
+Tawdry ~ Lace neckties sold at the fair of St. Audrey in Ely were first prized, then seen as cheap, giving us this word for tasteless finery ~ This word for cheap and gaudy comes from a saint's lace ~ Fairs on the feast of St. Audrey gave us this adjective ~ Say "Saint Audrey" fast and you may hear this word ! SainT AUDREY's lace.
+# Foreign phrases | Words and pop culture
+Carpe diem ~ The Roman poet Horace used the language of picking ripe fruit in this famous two-word phrase, usually translated as seize the day ~ Horace's Latin advice means "seize the day" ~ Robin Williams tells his students this phrase in "Dead Poets Society" ~ This two-word motto first appeared in the Odes, about 23 BC ! Carpe = pluck or seize; diem = day.
+Schadenfreude ~ English borrowed this long German word for the guilty little thrill you feel when a rival slips on a banana peel ~ This German word means joy in someone else's misfortune ~ It joins the German words for harm and joy ~ "Avenue Q" has a song named for this guilty feeling ! Schaden (damage) + Freude (joy, as in Ode to Joy).
+Deja vu ~ Most people have had this eerie feeling, named with French words for already seen, that a brand-new moment has happened before ~ This French phrase means "already seen" ~ Yogi Berra is said to have called something this, all over again ~ Its opposite, jamais vu, makes familiar things feel strange ! Vu = seen; deja = already.
+Quid pro quo ~ You scratch my back and I'll scratch yours is the idea behind this three-word Latin phrase, often heard in political scandals ~ This Latin phrase means "something for something" ~ Hannibal Lecter makes this kind of deal with Clarice Starling ~ An English slang word for a pound opens this three-word phrase for a trade ! This for that: a quid for a quo.
+Habeas corpus ~ Known as the Great Writ, this centuries-old legal protection makes the government bring a prisoner to court and justify the detention ~ This writ's Latin name means "you shall have the body" ~ Lincoln suspended this right during the Civil War ~ This legal order makes a jailer justify holding a prisoner ! Corpus = body: bring the body to court.
+# Sports | Words and pop culture
+Jesse Owens; owens ~ The grandson of enslaved people, this sprinter from Ohio State won four gold medals in Berlin in 1936 as Hitler watched ~ He won four gold medals at the 1936 Berlin Olympics ~ This Ohio State star set or tied four world records in under an hour in 1935 ~ German long jumper Luz Long befriended him ! 1936, Berlin, four golds: 100, 200, long jump, relay.
+Jackie Robinson; robinson ~ On April 15, 1947, this Brooklyn first baseman broke baseball's color line, and every player now wears his number on that date ~ He broke baseball's color line in 1947 ~ His number 42 is retired by every major league team ~ Branch Rickey signed him to the Brooklyn Dodgers ! 42 in '47 with the Dodgers.
+Stanley Cup; the stanley cup; lord stanley's cup ~ Champions drink from it, engrave their names on it and have even baptized babies in it: this silver trophy goes to the NHL's best team ~ NHL teams play for this trophy ~ Each player on the winning team gets a day with this prize ~ It is named for a governor general of Canada who donated it in 1892 ! Lord Stanley's silver bowl: the oldest trophy in North American pro sports.
+Wimbledon ~ First held in 1877, the oldest tennis tournament in the world is still played on grass in southwest London each summer ~ It is the only Grand Slam tennis event played on grass ~ Players at this tournament must wear almost all white ~ Strawberries and cream are a tradition at this event run by the All England Club ! Grass, whites, strawberries: Wimbledon. Clay: Paris.
+Wilt Chamberlain; chamberlain ~ He never fouled out of an NBA game, once averaged 50 points for a season and scored 100 in a single night in Hershey, Pennsylvania ~ He scored 100 points in one NBA game in 1962 ~ That season he averaged 50.4 points a game ~ His nickname was the Big Dipper ~ He starred at Kansas and played for a time with the Harlem Globetrotters ! 100 points, Hershey, Pennsylvania, March 2, 1962.
+# At the movies | Words and pop culture
+Casablanca ~ A nightclub owner's lost love walks back in, needing letters of transit to escape the Nazis, in this 1942 classic set in wartime Morocco ~ Rick and Ilsa will always have Paris in this 1942 film ~ Sam plays "As Time Goes By" in this movie ~ Humphrey Bogart and Ingrid Bergman star in this wartime story set in Morocco ! Rick's Cafe; and nobody says "Play it again, Sam".
+Alfred Hitchcock; hitchcock ~ This English-born director frightened audiences with a shower scene, a flock of birds and a man chased by a crop duster ~ He directed "Psycho" and "Vertigo" ~ This Master of Suspense made cameos in his own films ~ He never won a competitive Oscar for directing ~ His "Rebecca" won Best Picture for 1940 ! Shower, birds, cornfield, rear window: Hitch.
+Citizen Kane ~ A reporter tries to learn why a dying newspaper tycoon whispered Rosebud in this 1941 film, made when its director was just 25 ~ Orson Welles directed and starred in this 1941 film ~ "Rosebud" is the mystery word of this movie ~ Its main character was modeled on William Randolph Hearst ~ Xanadu is the mansion in this film ! Rosebud = sled; Kane = Hearst; Xanadu = Hearst Castle.
+Parasite ~ One by one, a poor family cons its way into jobs at a wealthy Seoul home in this thriller, a historic Best Picture winner in 2020 ~ In 2020 this became the first film not in English to win Best Picture ~ Bong Joon Ho directed this Korean film ~ The poor Kim family moves in on the rich Park family in this movie ! Bong + Best Picture + a basement.
+Katharine Hepburn; katherine hepburn ~ Known for wearing trousers when stars did not, this Connecticut Yankee won a record four acting Oscars and never came to collect one ~ She won four acting Oscars, a record ~ Her wins began with "Morning Glory" and ended with "On Golden Pond" ~ She made nine films with Spencer Tracy ! Katharine = four Oscars and Tracy; Audrey = Tiffany's and one Oscar.
+# Food and drink | Words and pop culture
+Saffron ~ It takes about 75,000 crocus flowers, picked by hand, to make one pound of this red-gold spice, the most expensive in the world ~ This costly spice comes from the stigmas of a crocus ~ It gives paella and risotto Milanese their yellow color ~ Iran grows most of the world's supply of this spice ! Crocus threads: each flower gives just three.
+Champagne ~ Legend has the monk Dom Perignon saying he was drinking the stars when he tasted this bubbly, named for a region east of Paris ~ Only sparkling wine from one region of France may use this name ~ Dom Perignon, a monk, is linked with this drink ~ Chardonnay, Pinot Noir and Meunier are the main grapes in this drink ~ Reims and Epernay are centers for making it ! Region in France = name on the bottle.
+Tofu; bean curd ~ Made in China for some 2,000 years, this soft white block is soy milk that has been curdled and pressed, much like cheese ~ This food is made by curdling soy milk ~ Silken and firm are common types of this protein ~ Mapo is a spicy Sichuan dish built around this ingredient ! Soy milk is to tofu as milk is to cheese.
+Julia Child; child ~ At 6 feet 2 inches, this cheerful Californian went from wartime intelligence work to teaching America to cook French food on public TV ~ She brought French cooking to American TV in the 1960s ~ She worked for the OSS during World War II ~ Her kitchen is at the Smithsonian ~ She co-wrote "Mastering the Art of French Cooking" ! Spy agency first, souffles second.
+Umami ~ Parmesan, mushrooms, soy sauce and ripe tomatoes are all rich in this savory fifth taste, whose name is Japanese ~ This is the fifth basic taste, with a Japanese name ~ Chemist Kikunae Ikeda named this taste in 1908 after studying kelp broth ~ Glutamate, as in MSG, sets off this savory taste ! Sweet, sour, salty, bitter, umami: the savory one.
+# Television | Words and pop culture
+The Simpsons; simpsons ~ Matt Groening named most of this cartoon family after his own relatives, but swapped himself out for a troublemaker named Bart ~ Matt Groening created this Springfield family ~ They began as short cartoons on "The Tracey Ullman Show" ~ It is the longest-running American prime-time scripted series ! Springfield, state never confirmed.
+M*A*S*H; mash; m a s h ~ Hawkeye, Radar and Hot Lips patched up soldiers in Korea on this show, whose 1983 farewell drew more than 100 million viewers ~ Its 1983 finale is the most watched scripted episode in U.S. history ~ Hawkeye Pierce served with the 4077th on this show ~ This series about the Korean War ran longer than the war itself ! Three years of war, eleven seasons of TV.
+I Love Lucy ~ In 1953 more Americans watched the birth of Little Ricky on this sitcom than saw Eisenhower sworn in the next day ~ Lucille Ball stuffed chocolates in her mouth on this 1950s sitcom ~ Fred and Ethel Mertz were the neighbors on this show ~ Desilu produced this sitcom, which helped set the use of three film cameras ! Desi + Lucille = Desilu.
+The Twilight Zone; twilight zone ~ Its host stepped out of the shadows to introduce tales of ordinary people in very strange trouble on this eerie series, which began in 1959 ~ Rod Serling created and hosted this anthology series ~ William Shatner saw a gremlin on a plane wing on this show ~ "To Serve Man" and "Time Enough at Last" are episodes of this series ! Serling, 1959: a twist at the end.
+The Wire; wire ~ Drug crews, dockworkers, politicians, schools and a newspaper each got a season on this HBO drama by a former Baltimore Sun reporter ~ David Simon's HBO series examined Baltimore ~ Omar Little and Stringer Bell are characters on this show ~ Each of its five seasons looked at a new institution, from the docks to the schools ! Baltimore, wiretaps, Omar coming.
+</script>
+
+<script>
+{
+'use strict';
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const rnd=n=>Math.floor(Math.random()*n), money=n=>(n<0?'-':'')+'$'+Math.abs(Math.round(n)).toLocaleString('en-US');
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+
+/* ---------- clue bank ---------- */
+const DAY=864e5, CATS=[], CARD={};
+function parseBank(text,ok=()=>true){ // "# Category | Subject | date added", then one line per answer
+  const got=[];let c=null;
+  for(const line of String(text).split('\n')){
+    const l=line.trim(); if(!l||l.startsWith('//')) continue;
+    if(l.startsWith('# ')){const [name,area,added]=l.slice(2).split(' | ').map(x=>x.trim());c={name,area,added:added||'',ids:[],cards:[]};if(ok(c))got.push(c);continue}
+    const cut=l.lastIndexOf(' ! '), f=(cut<0?l:l.slice(0,cut)).split(' ~ ').map(x=>x.trim()), a=f[0].split('; ');
+    if(!c||f.length<3||!a[0]) continue;
+    const id=slug(c.name)+'.'+slug(a[0]);
+    c.cards.push({id,a:a[0],alt:a.slice(1),q:f[1],k:f.slice(2),h:cut<0?'':l.slice(cut+3),cat:c.name,area:c.area}); c.ids.push(id);
+  }
+  return got;
+}
+const addCats=list=>{for(const {cards,...c} of list){CATS.push(c);for(const x of cards)CARD[x.id]=x}};
+addCats(parseBank($('#bank').textContent));
+const AREAS=[...new Set(CATS.map(c=>c.area))], BUILTIN=CATS.length;
+let BASE=BUILTIN; // built-in categories plus the ones in clues.txt; a player's own come after these
+
+/* ---------- saved progress ---------- */
+const blank=()=>({v:1,reset:0,cards:{},areas:{},seen:{},custom:[],kept:{},games:[],board:{},daily:{},days:[],badges:{},h2h:{},outbox:[],name:'',sound:true,setup:{len:'full',timer:'25',lean:true,areas:[]}});
+let P=blank(), cloud=null, saveT;
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}}, write=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
+P={...P,...(read('rebound')||{})};
+function save(){write('rebound',P);if(cloud){clearTimeout(saveT);saveT=setTimeout(()=>cloud.set(JSON.parse(JSON.stringify(P))).catch(()=>{}),1500)}}
+function merge(o){ // keep the newest record of each answer
+  if(!o||o.v!==1) return;
+  if((o.reset||0)>(P.reset||0)){P={...blank(),...o};return}
+  if((o.reset||0)<(P.reset||0)) return;
+  for(const [k,c] of Object.entries(o.cards||{})) if(!P.cards[k]||(c.l||0)>(P.cards[k].l||0)) P.cards[k]=c;
+  for(const [k,s] of Object.entries(o.areas||{})) if(!P.areas[k]||s.r+s.w>P.areas[k].r+P.areas[k].w) P.areas[k]=s;
+  for(const [k,n] of Object.entries(o.seen||{})) P.seen[k]=Math.max(P.seen[k]||0,n);
+  for(const c of o.custom||[]) if(!P.custom.some(x=>x.name===c.name)) P.custom.push(c);
+  P.kept={...o.kept,...P.kept};
+  const ids=new Set(P.games.map(g=>g.id));P.games=P.games.concat((o.games||[]).filter(g=>!ids.has(g.id))).sort((a,b)=>a.t-b.t).slice(-200);
+  for(const [k,rows] of Object.entries(o.board||{})) for(const e of rows) addLocal(k,e);
+  for(const [k,d] of Object.entries(o.daily||{})) if(!P.daily[k]||d.g.length>P.daily[k].g.length) P.daily[k]=d;
+  P.days=[...new Set([...P.days,...(o.days||[])])].sort().slice(-800);
+  for(const [k,t] of Object.entries(o.badges||{})) P.badges[k]=Math.min(t,P.badges[k]||t);
+  for(const [k,h] of Object.entries(o.h2h||{})){const m=P.h2h[k];if(!m||h.w+h.l+h.t>m.w+m.l+m.t)P.h2h[k]=h}
+}
+
+/* ---------- high scores, streak, badges ---------- */
+const URL_=self.claude?'':String(self.LEADERBOARD_URL||'').trim(), SHARED={};
+const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const isDaily=k=>k.startsWith('daily-'), today=()=>'daily-'+dayKey(), uid=()=>Date.now().toString(36)+rnd(1e9).toString(36);
+const cmp=k=>(a,b)=>b.s-a.s||(isDaily(k)?a.ms-b.ms:b.c-a.c)||a.t-b.t;
+function addLocal(k,e){const b=P.board[k]||(P.board[k]=[]);if(!b.some(x=>x.id===e.id))b.push(e);b.sort(cmp(k));b.length=Math.min(b.length,50);
+  const old=Object.keys(P.board).filter(isDaily).sort().slice(0,-14);for(const x of old)delete P.board[x]}
+const localTop=k=>{const seen=new Set();return(P.board[k]||[]).filter(e=>{const n=e.n.toLowerCase();return!seen.has(n)&&seen.add(n)}).slice(0,25)};
+function streak(){const d=new Date(),has=new Set(P.days);let n=0;if(!has.has(dayKey(d)))d.setDate(d.getDate()-1);while(has.has(dayKey(d))){n++;d.setDate(d.getDate()-1)}return n}
+async function net(url,opt){const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);try{const j=await(await fetch(url,{...opt,signal:c.signal})).json();if(!j||typeof j!=='object')throw 0;return j}finally{clearTimeout(t)}}
+const cleanRows=(k,a)=>(Array.isArray(a)?a:[]).map(e=>({id:String(e.id),n:String(e.n).slice(0,16),s:+e.s||0,c:+e.c||0,ms:+e.ms||0,t:+e.t||0})).sort(cmp(k)).slice(0,25);
+async function loadShared(k,force){if(!URL_)return;const o=SHARED[k];if(o&&(o.busy||(!force&&Date.now()-o.t<30000)))return;SHARED[k]={...o,busy:true,err:false,t:Date.now()};
+  try{const j=await net(URL_+(URL_.includes('?')?'&':'?')+'board='+encodeURIComponent(k));if(!j.ok)throw 0;SHARED[k]={rows:cleanRows(k,j.rows),t:Date.now()}}catch{SHARED[k]={...o,busy:false,err:true,t:Date.now()}}
+  redrawBoard(k)}
+let flushing=false;
+async function flush(){ // send saved scores; whatever fails stays queued for next time
+  if(!URL_||flushing||!P.outbox.length)return;flushing=true;
+  for(const e of [...P.outbox]){try{const j=await net(URL_,{method:'POST',body:JSON.stringify(e)});if(!j.ok&&j.retry)break;P.outbox=P.outbox.filter(x=>x.id!==e.id);if(j.ok)SHARED[e.board]={rows:cleanRows(e.board,j.rows),t:Date.now()}}catch{break}}
+  flushing=false;save();for(const k in SHARED)redrawBoard(k);const x=$('#sent');if(x)x.textContent=sentText(x.dataset.v)}
+function saveScore(k,e){addLocal(k,e);if(URL_&&!P.outbox.some(x=>x.id===e.id))P.outbox.push({board:k,id:e.id,n:e.n,s:e.s,c:e.c,ms:e.ms});save();flush()}
+const mineIds=()=>new Set([...P.games.map(g=>g.id),...Object.values(P.daily).map(d=>d.id)]);
+const clock=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const place=(k,id)=>{const i=(URL_?SHARED[k]?.rows||[]:localTop(k)).findIndex(e=>e.id===id);return i<0?0:i+1};
+function sentText(v){const [k,id]=v.split(' ');const n=place(k,id);if(URL_&&P.outbox.some(x=>x.id===id))return flushing?'Sending your score.':'Saved here. It will be sent when the leaderboard can be reached.';return n?`Saved. You are number ${n}${URL_?' on the shared board':' on this device'}.`:'Saved. Your name already has a higher score, or this one is outside the top 25.'}
+const scoreRow=(k,e,i,ids)=>`<li ${ids.has(e.id)?'class="me"':''}><b class="num">${i+1}</b><span><b>${esc(e.n)}</b><small>${isDaily(k)?clock(e.ms):'Coryat '+money(e.c)+', '+new Date(e.t).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</small></span><b class="num">${isDaily(k)?e.s+' of 10':money(e.s)}</b></li>`;
+function boardHTML(k,limit=25){const all=URL_&&U.where!=='here',o=SHARED[k],rows=(all?o?.rows||[]:localTop(k)).slice(0,limit),ids=mineIds();
+  if(all&&!o?.rows)return o?.err?'<p class="note">Couldn\'t reach the shared leaderboard. <button class="small line" data-a="retry" data-v="'+k+'">Try again</button></p>':'<p class="soft">Loading scores.</p>';
+  return rows.length?`<ol class="hs">${rows.map((e,i)=>scoreRow(k,e,i,ids)).join('')}</ol>`:`<p class="soft">${isDaily(k)?'Nobody has posted a score today. Go first.':'No scores yet. Finish a clocked solo game with every subject to post one.'}</p>`}
+function redrawBoard(k){const b=$('#hsboard');if(b&&b.dataset.k===k)b.innerHTML=boardHTML(k,+b.dataset.n||25)}
+const nameForm=(k,id)=>P.board[k]?.some(e=>e.id===id)?`<p class="say" id="sent" role="status" data-v="${k} ${id}">${esc(sentText(k+' '+id))}</p>`:
+  `<form class="note stack" data-f="hs" data-k="${k}"><label class="stack" style="gap:6px"><b>Name for the leaderboard</b><input id="hsn" maxlength="16" autocomplete="nickname" value="${esc(P.name)}" required></label>${URL_?'<p class="soft">Anyone with the link can see this name, so a nickname is fine.</p>':''}<button class="go">Save my score</button></form>`;
+const BADGES=[
+  ['first','Off the rim','Get a missed clue right the second time'],['lock','Locked in','Take one answer through every rebound'],['lock25','Twenty-five for good','Lock in 25 answers'],
+  ['sweep','Swept it','Get all five clues in a category'],['nerve','Nerve','Bet everything on a wager clue and win'],['final','Last word','Get the final clue right'],
+  ['back','Comeback','Finish above zero after falling below it'],['ten','Five figures','Reach a Coryat score of $10,000'],['perfect','Ten for ten','Get every clue in the daily'],
+  ['week','Full week','Play seven days in a row'],['month','Thirty straight','Play thirty days in a row'],['round','All-rounder','Reach 60% in all eight subjects, 20 answers each'],['room','Room winner','Win an online game']];
+let fresh=[];
+function award(id){if(P.badges[id])return;P.badges[id]=Date.now();fresh.push(id);save()}
+function checkBadges(){const lk=inBook().filter(([,e])=>e.b>=5).length,n=streak();if(lk)award('lock');if(lk>=25)award('lock25');if(n>=7)award('week');if(n>=30)award('month');
+  if(AREAS.every(a=>{const s=P.areas[a];return s&&s.r+s.w>=20&&s.r/(s.r+s.w)>=.6}))award('round')}
+const newBadges=()=>fresh.length?`<div class="badges">${fresh.map(i=>BADGES.find(b=>b[0]===i)).map(b=>`<div class="won"><b>${b[1]}</b><span>${b[2]}</span></div>`).join('')}</div>`:'';
+function finish(v){ // one finished game, filed once
+  if(P.games.some(g=>g.id===v.gid))return;fresh=fresh.filter(x=>x);const p=v.players.find(x=>x.id===mine());if(!p)return;
+  P.games.push({id:v.gid,b:v.len,m:v.mode,s:p.score,c:p.cor,r:sess.filter(x=>x.ok).length,w:sess.filter(x=>!x.ok).length,t:Date.now(),k:v.ranked?1:0});P.games=P.games.slice(-200);
+  const cats={};for(const x of sess)if(x.kind==='board'&&x.ok)cats[x.cat]=(cats[x.cat]||0)+1;if(Object.values(cats).some(n=>n>=5))award('sweep');
+  if(low<0&&p.score>0)award('back');if(v.mode==='solo'&&p.cor>=10000)award('ten');
+  if(v.mode==='online'){const rest=v.players.filter(x=>x!==p);if(rest.length&&rest.every(x=>x.score<p.score))award('room');
+    for(const x of rest){const h=P.h2h[x.name.toLowerCase()]||(P.h2h[x.name.toLowerCase()]={n:x.name,w:0,l:0,t:0});p.score>x.score?h.w++:p.score<x.score?h.l++:h.t++}}
+  save();checkBadges()}
+/* The daily: the same ten for everyone. Replays every day since the first and picks the answer
+   that has waited longest in each subject, so new categories come up first and nothing repeats early. */
+const EPOCH=Math.round(Date.UTC(2026,11,24)/DAY), mix=t=>{let h=2166136261;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+function dailySet(key){
+  const [y,m,d]=key.slice(6).split('-').map(Number),end=Math.max(EPOCH,Math.round(Date.UTC(y,m-1,d)/DAY)),n=AREAS.length;
+  const deck=AREAS.map(a=>CATS.slice(0,BASE).filter(c=>c.area===a).flatMap(c=>c.ids.map((id,l)=>({id,l,from:c.added?Math.round(Date.parse(c.added+'T00:00:00Z')/DAY)+1:0,last:0,uses:0,h:mix(id)})))); // live the day after it is added
+  let got;
+  for(let day=EPOCH;day<=end;day++){got=[];
+    for(const i of [...AREAS.keys(),(2*day)%n,(2*day+1)%n]){let b=null;for(const x of deck[i])if(x.from<=day&&(!b||x.last<b.last||(x.last===b.last&&x.h<b.h)))b=x;b.last=day;const c=CARD[b.id],q=asks(c);got.push({id:b.id,l:b.l,clue:q[(b.uses+b.h)%q.length]});b.uses++}}
+  return got.sort((a,b)=>a.l-b.l);
+}
+function loadExtra(text){ // categories added since, from clues.txt beside this page
+  for(const c of CATS.slice(BUILTIN,BASE)) for(const id of c.ids) delete CARD[id];
+  CATS.length=BUILTIN;const names=new Set(CATS.map(c=>c.name.toLowerCase()));
+  addCats(parseBank(text,c=>AREAS.includes(c.area)&&/^\d{4}-\d{2}-\d{2}$/.test(c.added)&&!names.has(c.name.toLowerCase())&&names.add(c.name.toLowerCase())).filter(c=>c.ids.length===5&&new Set(c.ids).size===5));
+  BASE=CATS.length;loadCustom();
+}
+function loadCustom(){CATS.length=BASE;for(const id in CARD) if(id.startsWith('own.')) delete CARD[id];
+  for(const c of P.custom){CATS.push({name:c.name,area:'My clues',ids:c.cards.map(x=>x.id),own:true});for(const x of c.cards) CARD[x.id]=x}}
+loadExtra(read('rebound.extra')||'');
+/* every way to ask for an answer: the board clue, then its facts woven together a few at a time */
+function asks(c){const k=c.k,n=k.length,out=[c.q];if(n===1)out.push(k[0]);
+  for(let i=0;n>1&&i<(n===2?1:n);i++){let t=k[i]+'. '+k[(i+1)%n];if(t.length<100&&n>2)t+='. '+k[(i+2)%n];out.push(t)}return out}
+const card=id=>CARD[id]||P.kept[id]||null;
+const GAP=[0,DAY,3*DAY,7*DAY,21*DAY];
+const inBook=()=>Object.entries(P.cards).filter(([id,c])=>card(id)&&c.m), due=()=>inBook().filter(([,c])=>c.b<5&&c.d<=Date.now()).sort((a,b)=>a[1].d-b[1].d).map(e=>e[0]);
+function record(c,ok,q){
+  const s=P.areas[c.area]||(P.areas[c.area]={r:0,w:0}), now=Date.now(); ok?s.r++:s.w++;
+  let e=P.cards[c.id];
+  if(!ok){ if(!CARD[c.id]) P.kept[c.id]=c;
+    e=P.cards[c.id]=e||{b:0,m:0,h:0}; e.b=0;e.m++;e.d=now;e.l=now }
+  else if(e&&e.m&&e.b<5&&e.d<=now){e.b++;e.h++;e.l=now;e.d=now+(GAP[e.b]||0)}
+  if(e&&q) e.i=Math.max(0,asks(c).indexOf(q));
+  if(ok&&e?.m&&e.l===now)award('first');
+  const k=dayKey();if(!P.days.includes(k))P.days.push(k);
+  save();checkBadges();
+}
+const when=e=>{if(e.b>=5)return 'Locked in';const d=e.d-Date.now();if(d<=0)return 'Due now';const n=Math.ceil(d/DAY);return n<=1?'Due tomorrow':'Due in '+n+' days'};
+
+/* ---------- answer checking ---------- */
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/[\u2018\u2019]/g,"'")
+  .replace(/^\s*(what|who|where|when)(\s+(is|are|was|were)|'s|s)\s+/,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/^(the|a|an) /,'');
+const REJECT=new Set(['john quincy adams','samuel adams','franklin roosevelt','franklin d roosevelt','franklin pierce','mary shelley','andrew jackson','george eliot','audrey hepburn','sinclair lewis','austria','australia','manet','pantheon','athens','gambia','zambia','iran','iraq','niger','nigeria','peter the great','henry vii','henry vi','louis xvi','louis xv','brown bear','marcel','mercury poisoning','andrew johnson','albert','lord byron','magellan strait','calvin','hades','ares']);
+let KNOWN=new Set();const relearn=()=>{KNOWN=new Set(Object.values(CARD).map(c=>norm(c.a)))};relearn();
+function lev(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const r=[i];for(let j=1;j<=b.length;j++)r[j]=Math.min(p[j]+1,r[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=r}return p[b.length]}
+const fold=s=>s.replace(/ph/g,'f').replace(/ck/g,'k').replace(/(.)\1/g,'$1'); // forgive doubled letters and ph/f
+function judge(text,c,q){
+  const t=norm(text); if(!t) return false;
+  const clue=' '+norm(q||'')+' ', names=[c.a,...(c.alt||[])].map(norm).filter((n,i)=>i===0||!clue.includes(' '+n+' ')), sq=t.replace(/ /g,'');
+  if(names.some(n=>n===t||n.replace(/ /g,'')===sq)) return true;
+  if(REJECT.has(t)||KNOWN.has(t)) return false;
+  return names.some(n=>{
+    const m=n.replace(/ /g,''), L=m.length;
+    if(L>=4&&(' '+t+' ').includes(' '+n+' ')&&t.split(' ').length-n.split(' ').length<=2) return true;
+    if(/\d/.test(m+sq)) return false;
+    return lev(fold(sq),fold(m))<=(L<6?0:L<9?1:L<14?2:3);
+  });
+}
+
+/* ---------- sound ---------- */
+let AC; function tone(...n){if(!P.sound)return;try{AC=AC||new (self.AudioContext||self.webkitAudioContext)();AC.resume();let t=AC.currentTime;for(const [f,d] of n){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.7}}catch{}}
+const SND={right:[[523,.12],[784,.22]],wrong:[[220,.16],[165,.26]],open:[[880,.07]],buzz:[[440,.1]],wager:[[392,.1],[523,.1],[659,.1],[784,.25]]};
+
+/* ==================================================================
+   Game engine. Runs on one device: the only one, or the room's host.
+   Everyone, host included, draws from the public view made by pub().
+   ================================================================== */
+let G=null, timer=null, bzT=null;
+const pl=id=>G.players.find(p=>p.id===id), solo=()=>G.mode==='solo', active=()=>G.players.filter(p=>p.on);
+const PW=200;
+function newGame(mode,players,set){
+  G={gid:Date.now().toString(36)+rnd(1e6),mode,phase:'lobby',players:players.map((p,i)=>({id:p.id||'p'+i,name:p.name,score:0,cor:0,on:true})),ctrl:null,round:1,rounds:set.len==='match'?2:1,ncat:set.len==='quick'?3:6,
+    timer:+set.timer||0,areas:set.areas,lean:set.lean,len:set.len,custom:false,cats:[],used:[],cur:null,queue:[],hist:[],n:0,dl:0,total:0};
+  G.ctrl=G.players[0].id;
+}
+function deal(){
+  const pool=CATS.filter(c=>c.ids.length>=5&&(!G.areas.length||G.areas.includes(c.area)));
+  let free=pool.filter(c=>!G.used.includes(c.name)); if(free.length<G.ncat) free=pool;
+  const count={}, got=[];
+  const rank=free.map(c=>{const s=P.areas[c.area];const weak=G.lean&&s&&s.r+s.w>=5?(s.w/(s.r+s.w))*1.6:0;return{c,s:(P.seen[c.name]||0)+Math.random()*.9-weak}});
+  while(got.length<G.ncat&&rank.length){rank.sort((a,b)=>a.s+(count[a.c.area]||0)*2-b.s-(count[b.c.area]||0)*2);const c=rank.shift().c;count[c.area]=(count[c.area]||0)+1;got.push(c)}
+  G.cats=got.map(c=>{P.seen[c.name]=(P.seen[c.name]||0)+1;G.used.push(c.name);
+    const ids=c.ids.length>5?c.ids.map((id,i)=>[i,Math.random(),id]).sort((a,b)=>a[1]-b[1]).slice(0,5).sort((a,b)=>a[0]-b[0]).map(x=>x[2]):[...c.ids];
+    return{name:c.name,ids,used:[0,0,0,0,0]}});
+  if(got.some(c=>c.own))G.custom=true;
+  save();
+  G.wagers=[];for(let i=0;i<G.round;i++){let w;do w=rnd(G.cats.length)+'.'+(2+rnd(3));while(G.wagers.includes(w));G.wagers.push(w)}
+  enter('board');
+}
+function enter(ph){G.phase=ph;arm()}
+function arm(){ // start whatever clock this phase needs
+  clearTimeout(timer);clearTimeout(bzT);G.dl=0;const c=G.cur;let ms=0,fn;
+  if(G.phase==='read'){ms=Math.min(1100+c.q.length*38,9000);fn=()=>enter('open')}
+  if(G.phase==='open'){c.bz=[];ms=9000;fn=reveal}
+  if(G.phase==='answer'){ms=solo()?(G.timer&&G.timer*1000+c.q.length*45)*(c.wager?1.5:1):(c.wager?40000:22000);fn=()=>answered(c.ans,'',true)}
+  if(G.phase==='fans'){ms=solo()?G.timer*2000:G.mode==='online'?60000:0;fn=()=>settleFinal()}
+  if(ms){G.total=ms;G.dl=Date.now()+ms;timer=setTimeout(()=>{fn();push()},ms)}
+}
+function startClue(kind,id,q,val,extra){G.cur={n:++G.n,kind,id,q,val,ans:null,tried:{},log:[],bz:[],...extra}}
+function openClue(){if(solo()){G.cur.ans=G.players[0].id;enter('answer')}else enter('read')}
+function answered(pid,text,timeout){
+  const c=G.cur,p=pl(pid);if(!p)return reveal();
+  const ok=judge(text,card(c.id),c.q),skip=!text&&solo()&&!c.wager,stake=c.wager?c.bet:c.val;
+  const d=ok?stake:(skip||c.kind==='rebound')?0:-stake;
+  c.log.push({pid,text:String(text).slice(0,80),ok,d,skip,timeout:!!timeout}); p.score+=d; bump(p,c,ok,skip,1); c.tried[pid]=1;
+  if(ok&&c.kind!=='final') G.ctrl=pid;
+  if(ok||c.wager||solo()||active().every(x=>c.tried[x.id])) reveal(); else {c.ans=null;enter('open')}
+}
+function bump(p,c,ok,skip,s){if(c.kind!=='board')return;if(ok)p.cor+=s*c.val;else if(!c.wager&&!skip)p.cor-=s*c.val} // score without wagers
+function reveal(){enter('reveal')}
+function advance(){
+  const c=G.cur; if(c){G.hist.push({id:c.id,kind:c.kind,val:c.val,ok:c.log.some(l=>l.ok)});G.cur=null}
+  if(!c||c.kind==='board'){ if(G.cats.some(x=>x.used.includes(0))) return enter('board'); return endRound() }
+  if(c.kind==='rebound') return nextRebound();
+  enter('over');
+}
+function endRound(){
+  G.cur=null;
+  if(G.round<G.rounds){G.round++;const low=[...active()].sort((a,b)=>a.score-b.score)[0];if(low)G.ctrl=low.id;return deal()}
+  G.queue=G.hist.filter(h=>h.kind==='board'&&!h.ok).sort((a,b)=>b.val-a.val).slice(0,5).map(h=>[h.id,h.val/2]);
+  G.queue.length?enter('rebintro'):goFinal();
+}
+function nextRebound(){const x=G.queue.shift();if(!x)return goFinal();const c=card(x[0]),q=asks(c);startClue('rebound',c.id,q.length>1?q[1+rnd(q.length-1)]:c.q,x[1]);openClue()}
+function goFinal(){
+  const pool=CATS.filter(c=>c.ids.length>=5&&(!G.areas.length||G.areas.includes(c.area)));let free=pool.filter(c=>!G.used.includes(c.name));if(!free.length)free=CATS.filter(c=>!G.used.includes(c.name)&&c.ids.length>=5);
+  const c=free[rnd(free.length)],x=card(c.ids[3+rnd(2)]);startClue('final',x.id,x.q,0,{bets:{},texts:{}});enter('fwager');
+}
+const cap=(p,min)=>Math.max(p.score,min), waitOn=o=>active().some(p=>!(p.id in o));
+function settleFinal(){const c=G.cur;for(const p of active()){const text=c.texts[p.id]||'',ok=judge(text,card(c.id),c.q),d=(ok?1:-1)*(c.bets[p.id]||0);p.score+=d;c.log.push({pid:p.id,text,ok,d})}reveal()}
+function act(pid,a){
+  if(!G||!a)return; const c=G.cur,p=pl(pid),host=pid===G.players[0].id||G.mode!=='online';
+  switch(a.t){
+    case 'start': if(host&&G.phase==='lobby') deal(); break;
+    case 'pick': { if(G.phase!=='board'||!(host||pid===G.ctrl))return; const x=G.cats[a.c]; if(!x||x.used[a.r]!==0)return; x.used[a.r]=1;
+      const k=card(x.ids[a.r]),w=G.wagers.includes(a.c+'.'+a.r); if(!pl(G.ctrl)?.on)G.ctrl=pid; startClue('board',k.id,k.q,PW*(a.r+1)*G.round,{wager:w});
+      if(w){G.cur.ans=G.ctrl;enter('wager')}else openClue(); break }
+    case 'bet': { const n=Math.floor(+a.n); if(!Number.isFinite(n)||!p)return;
+      if(G.phase==='wager'&&pid===c.ans){c.bet=Math.min(Math.max(n,5),cap(p,1000*G.round));enter('answer')}
+      else if(G.phase==='fwager'&&!(pid in c.bets)){c.bets[pid]=Math.min(Math.max(n,0),cap(p,1000));if(!waitOn(c.bets))enter('fans')} break }
+    case 'buzz': if(G.phase!=='open'||!p||c.tried[pid]||c.bz.some(b=>b[0]===pid))return; c.bz.push([pid,Number(a.rt)>0?+a.rt:9e9]);
+      if(c.bz.length===1){const n=c.n;const win=()=>{if(G?.cur?.n!==n||G.phase!=='open')return;c.ans=c.bz.sort((x,y)=>x[1]-y[1])[0][0];enter('answer');push()};if(G.mode==='online'){clearTimeout(timer);bzT=setTimeout(win,300)}else win()} return;
+    case 'ans': if(G.phase==='answer'&&pid===c.ans) answered(pid,String(a.x||''));
+      else if(G.phase==='fans'&&p&&!(pid in c.texts)){c.texts[pid]=String(a.x||'').slice(0,80);if(!waitOn(c.texts))settleFinal()} break;
+    case 'pass': if(!['read','open'].includes(G.phase)||!p)return; if(G.mode==='local') active().forEach(x=>c.tried[x.id]=1); else c.tried[pid]=1;
+      if(active().every(x=>c.tried[x.id])) reveal(); break;
+    case 'flip': { if(G.phase!=='reveal'||!host)return; const l=c.log[a.i];if(!l)return; const q=pl(l.pid),stake=c.kind==='final'?c.bets[l.pid]||0:c.wager?c.bet:c.val;
+      q.score-=l.d;bump(q,c,l.ok,l.skip,-1);l.ok=!l.ok;l.skip=false;l.d=l.ok?stake:c.kind==='rebound'?0:-stake;q.score+=l.d;bump(q,c,l.ok,false,1);if(l.ok&&c.kind!=='final')G.ctrl=l.pid;break }
+    case 'next': if(!host&&pid!==G.ctrl)return; if(G.phase==='reveal')advance();else if(G.phase==='rebintro')nextRebound(); break;
+    case 'force': if(!host)return; if(G.phase==='fwager'){active().forEach(x=>{if(!(x.id in c.bets))c.bets[x.id]=0});enter('fans')}else if(G.phase==='fans')settleFinal();else if(G.phase==='wager'){c.bet=5;enter('answer')} break;
+    case 'endround': if(host&&G.phase==='board')endRound(); break;
+    case 'again': { if(!host||G.phase!=='over')return; const ps=active(),room=G.room,m=G.mode; newGame(m,ps,P.setup); G.room=room; if(m!=='online')deal(); break }
+    default: return;
+  }
+  push();
+}
+function pub(){
+  const c=G.cur,show=G.phase==='reveal',hide=G.phase==='wager'||G.phase==='fwager',k=c&&card(c.id);
+  return{gid:G.gid,mode:G.mode,phase:G.phase,host:G.players[0].id,players:G.players.map(({id,name,score,cor,on})=>({id,name,score,cor,on})),ctrl:G.ctrl,round:G.round,rounds:G.rounds,timer:G.timer,len:G.len,ranked:solo()&&G.timer>0&&!G.areas.length&&!G.custom,
+    cats:G.cats.map(x=>({name:x.name,vals:x.used.map((u,i)=>u?0:PW*(i+1)*G.round)})),left:G.dl?Math.max(0,G.dl-Date.now()):0,total:G.total,nq:G.queue.length,room:G.room||'',
+    cur:c&&{n:c.n,kind:c.kind,cat:k.cat,q:hide?'':c.q,val:c.val,wager:!!c.wager,bet:hide?0:c.bet||0,ans:c.ans,tried:Object.keys(c.tried),in:Object.keys(G.phase==='fwager'?c.bets||{}:c.texts||{}),
+      log:c.log.map(l=>({...l})),card:show?k:null}};
+}
+function push(){
+  if(!G)return; const v=pub(); if(NET.host) NET.send(v); onView(v); stash();
+}
+function stash(){if(!G||NET.host)return;G.sess=sess;G.low=low;G.filed=done;write('rebound.game',G.phase==='over'?null:G)} // so a reload keeps the recap too
+
+/* ---------- what this device sees ---------- */
+let V=null, U={view:'home'}, me='p0', sess=[], low=0, added={}, done='', endAt=0, openedAt=0, locked=0, passed='';
+const mine=()=>V.mode==='online'?me:V.players[0].id;
+function commit(v){ // file the outcome once the reveal is over, after any correction
+  const c=v?.cur;if(v?.phase!=='reveal'||!c?.card)return;const key=v.gid+c.n;if(done===key)return;done=key;
+  const l=c.log.filter(x=>x.pid===mine()).pop(),miss=l?!l.ok:v.mode==='solo'||added[key];
+  if(l||miss){record(c.card,!miss,c.q);sess.push({id:c.card.id,ok:!miss,kind:c.kind,cat:c.card.cat})}
+  if(l?.ok&&c.kind==='final')award('final');
+  if(l?.ok&&c.wager&&c.bet>=1000){const p=v.players.find(x=>x.id===mine());if(p&&p.score===2*c.bet)award('nerve')}
+}
+function onView(v){
+  const o=V; if(o&&(v.phase!=='reveal'||v.cur?.n!==o.cur?.n)) commit(o);
+  if(!o||o.gid!==v.gid){const g=G&&G.gid===v.gid?G:{};sess=g.sess||[];low=g.low||0;if(g.filed)done=g.filed;fresh=[]}
+  V=v;U.view='game';endAt=v.left?performance.now()+v.left:0;
+  low=Math.min(low,v.players.find(p=>p.id===mine())?.score||0);
+  if(v.phase==='over') finish(v);
+  const was=o?.gid===v.gid?o.phase:'';
+  if(v.phase!==was){ if(v.phase==='open'){openedAt=performance.now();tone(...SND.open)} if(v.phase==='wager')tone(...SND.wager); if(v.phase==='answer'&&was==='open')tone(...SND.buzz);
+    if(v.phase==='open'&&v.cur.log.length&&was==='answer')tone(...SND.wrong);
+    if(v.phase==='reveal'){const l=v.cur.log.at(-1);tone(...(l?.ok?SND.right:SND.wrong))} }
+  render();
+}
+const send=(a,pid)=>{ if(NET.client) NET.toHost(a); else act(pid||(V?.mode==='online'?me:V.players[0].id),a) };
+
+/* ---------- views ---------- */
+const timebar=()=>V.left?'<div class="bar"><i id="time"></i></div>':'';
+const lesson=(c,q)=>`<article class="lesson"><p class="meta">${esc(c.cat)}</p><h2>${esc(c.a)}</h2><ul>${(q&&q!==c.q||!q||!c.k.length?[c.q,...c.k]:c.k).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${c.h?`<p class="hook">${esc(c.h)}</p>`:''}</article>`;
+const answerForm=(who,btn='Answer')=>`<form id="fans" class="under" data-f="ans" data-p="${esc(who||'')}"><input id="ans" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="80" enterkeyhint="go" aria-label="Your answer" placeholder="Type your answer"><div class="row"><button class="go">${btn}</button>`;
+const scores=()=>`<div class="scores">${V.players.map(p=>`<div class="${p.id===(V.cur?.ans||(V.phase==='board'?V.ctrl:''))?'on':''} ${p.on?'':'off'}"><span>${esc(p.name)}${p.on?'':' (away)'}</span><b class="num">${money(p.score)}</b></div>`).join('')}</div>`;
+const nameOf=id=>esc(V.players.find(p=>p.id===id)?.name||'Someone');
+const clueCard=(q,extra='')=>{const c=V.cur;return`<div class="clue"><div class="meta"><span>${esc(c.cat)}</span><span>${c.kind==='final'?'Final clue':c.kind==='rebound'?'Rebound, '+money(c.val):c.wager?'Wager'+(c.bet?', '+money(c.bet):''):money(c.val)}</span></div>${q?`<p class="q">${esc(q)}</p>`:''}${extra}${timebar()}</div>`};
+const pick=(name,type,opts,val)=>`<div class="pick">${opts.map(([v,l])=>`<label><input type="${type}" name="${name}" id="${name}-${slug(v)||'x'}" value="${esc(v)}" ${[].concat(val).includes(v)?'checked':''}><span>${esc(l)}</span></label>`).join('')}</div>`;
+
+const newCats=()=>{const c=CATS.slice(BUILTIN,BASE).filter(c=>Date.now()-Date.parse(c.added+'T00:00:00')<8*DAY);return c.length?`<b style="color:var(--ink)">New this week:</b> ${c.map(x=>esc(x.name)).join(', ')}.<br>`:''};
+const right10=d=>[...d.g].filter(x=>x==='1').length;
+const VIEW={
+home(){
+  const d=due().length,sv=read('rebound.game'),dy=P.daily[today()],dd=dy?.g.length===10,n=streak(),lead=sv?'':!dd?'daily':d?'drill':'solo',go=k=>k===lead?'class="go"':'';
+  return`<div class="hero"><div><h1>Miss it once. Get it next time.</h1><p>Every clue you miss teaches you the facts around its answer, then bounces back as a different clue.</p></div>
+<svg viewBox="0 0 640 230" aria-hidden="true"><rect y="190" width="640" height="40" fill="#561a3d"/><path d="M-10 30Q70 40 150 186Q240 -40 330 186" fill="none" stroke="#ff9ea3" stroke-width="4" stroke-dasharray="2 13" stroke-linecap="round"/><path d="M330 186Q400 -10 505 62" fill="none" stroke="#d9f24b" stroke-width="4" stroke-dasharray="2 13" stroke-linecap="round"/>
+<g font-family="Figtree,sans-serif" font-weight="700" font-size="17" text-anchor="middle"><path d="M96 190l10-30h88l10 30z" fill="#74264f"/><text x="150" y="182" fill="#ffb9bd">Missed</text><path d="M276 190l10-30h88l10 30z" fill="#74264f"/><text x="330" y="182" fill="#fff0e9">Learned</text>
+<path d="M452 190V112h132v78z" fill="#ffe8de"/><path d="M584 112l16 10v68h-16z" fill="#d9a9a4"/><text x="518" y="160" font-size="21" fill="#33091f">Got it</text></g><ellipse cx="518" cy="113" rx="26" ry="5" fill="#d9a9a4"/>
+<g class="ballg"><circle cx="518" cy="50" r="33" fill="#d9f24b"/><path d="M518 83a33 33 0 0 0 31-44c-3 22-20 35-45 40a33 33 0 0 0 14 4z" fill="#a9c22a"/><path d="M493 29c15 11 15 31 0 43M543 29c-15 11-15 31 0 43" fill="none" stroke="#fff" stroke-width="4"/></g></svg></div>
+<div class="modes">${sv?`<button class="go" data-a="resume"><strong>Resume game</strong><span>${sv.mode==='solo'?'Solo':'Party'}, ${sv.players.map(p=>money(p.score)).join(' to ')}</span></button>`:''}
+<button ${go('daily')} data-a="daily"><strong>${dd?'Daily: '+right10(dy)+' of 10':dy?.g.length?'Finish the daily':'The daily ten'}</strong><span>${dd?'See the leaderboard and share it':'The same ten clues for everyone today'}</span></button>
+<button ${go('solo')} data-a="setup" data-v="solo"><strong>Solo game</strong><span>A full board, wagers and a final clue</span></button>
+<button ${go('drill')} data-a="drill" ${d?'':'disabled'}><strong>${d?plural(d,'rebound')+' due':'No rebounds due'}</strong><span>${d?'Your misses, asked a new way':'Your misses will collect here'}</span></button>
+<button data-a="quick"><strong>Ten quick clues</strong><span>Mixed subjects, about three minutes</span></button>
+<button data-a="setup" data-v="local"><strong>Party on one device</strong><span>2 to 4 players, each with a buzzer</span></button>
+<button data-a="online"><strong>Online room</strong><span>Up to 8 players on their own phones</span></button></div>
+<p class="soft" style="margin-top:16px">${n>1?`<b style="color:var(--ball)">${n} days in a row.</b> `:''}${newCats()}${CATS.length} categories, ${Object.keys(CARD).length} answers, ${Object.values(CARD).reduce((n,c)=>n+asks(c).length,0)} clues. Not affiliated with any TV quiz show.</p>`},
+setup(){
+  const s=P.setup,m=U.mode;
+  return`<form class="stack" data-f="setup" style="max-width:640px;margin:auto;gap:22px"><h2>${m==='solo'?'Solo game':m==='local'?'Party on one device':'Host a room'}</h2>
+${m==='local'?`<fieldset class="stack"><legend>Players</legend>${[0,1,2,3].map(i=>`<input id="pn${i}" maxlength="16" placeholder="${i<2?'Player '+(i+1):'Player '+(i+1)+' (optional)'}" aria-label="Player ${i+1} name" value="${i===0?esc(P.name):''}">`).join('')}<p class="soft">Misses by the first player go into this device's Study list.</p></fieldset>`:''}
+${m==='online'?`<label class="stack" style="gap:6px"><b>Your name</b><input id="pn0" maxlength="16" value="${esc(P.name)}" required></label>`:''}
+<fieldset><legend>Length</legend>${pick('len','radio',[['quick','Quick, 15 clues'],['full','One board, 30 clues'],['match','Two boards, 60 clues']],s.len)}</fieldset>
+${m==='solo'?`<fieldset><legend>Time to answer</legend>${pick('timer','radio',[['15','15 seconds'],['25','25 seconds'],['0','No clock']],s.timer)}<p class="soft" style="margin-top:8px">Reading time is added on top.</p></fieldset>`:''}
+<fieldset><legend>Subjects</legend>${pick('areas','checkbox',[...new Set(CATS.filter(c=>c.ids.length>=5).map(c=>c.area))].map(a=>[a,a]),s.areas)}<p class="soft" style="margin-top:8px">Pick none to play them all.</p></fieldset>
+<div class="pick"><label><input type="checkbox" id="lean" ${s.lean?'checked':''}><span>Lean toward my weaker subjects</span></label></div>
+<p id="err" class="bad" role="alert"></p><div class="row"><button class="go">${m==='online'?'Open the room':'Start'}</button><button type="button" class="line" data-a="home">Back</button></div></form>`},
+online(){
+  if(self.claude) return`<div class="stack" style="max-width:600px;margin:auto"><h2>Online rooms run on your own site</h2><p>This page can't connect phones to each other. Upload the index.html copy to GitHub Pages and this button opens a room there, with a code friends can join by.</p><p>Party mode works here right now.</p><div class="row"><button class="go" data-a="setup" data-v="local">Party on one device</button><button class="line" data-a="home">Back</button></div></div>`;
+  return`<div class="two" style="max-width:860px;margin:auto"><form class="stack" data-f="join"><h2>Join a room</h2><label class="stack" style="gap:6px"><b>Your name</b><input id="jn" maxlength="16" value="${esc(P.name)}" required></label><label class="stack" style="gap:6px"><b>Room code</b><input id="jc" maxlength="4" autocapitalize="characters" autocomplete="off" value="${esc(U.code||'')}" required></label><p id="err" class="bad" role="alert">${esc(U.err||'')}</p><button class="go" ${U.busy?'disabled':''}>${U.busy?'Connecting':'Join'}</button></form>
+<div class="stack"><h2>Or host one</h2><p>You get a four-letter code and a link to send. The game runs from your device, so keep this page open while you play.</p><button data-a="setup" data-v="online">Host a room</button><button class="line" data-a="home">Back</button></div></div>`},
+game(){
+  const v=V,c=v.cur,on=v.mode==='online',isHost=!on||me===v.host,s=v.mode==='solo',sc=scores();
+  if(NET.lost) return`<div class="stack"><h2>Reconnecting</h2><p>Lost touch with the host. Your score is safe there.</p><button data-a="quit">Leave the room</button></div>`;
+  if(v.phase==='lobby'){const url=location.href.split('#')[0]+'#'+v.room;
+    return`<div class="two"><div class="stack"><h2>Room code</h2><p class="code">${esc(v.room)}</p><div class="row"><button class="small" data-a="share" data-v="${esc(url)}">Share the link</button></div><p class="soft" style="overflow-wrap:anywhere">${esc(url)}</p></div><div class="stack"><h2>${plural(v.players.length,'player')} in</h2><div class="log">${v.players.map(p=>`<div><b>${esc(p.name)}</b><span class="soft">${p.id===v.host?'Host':p.on?'Ready':'Away'}</span></div>`).join('')}</div>${isHost?`<button class="go" data-a="act" data-v='{"t":"start"}' ${v.players.length<2?'disabled':''}>${v.players.length<2?'Waiting for a second player':'Start the game'}</button>`:'<p>The host will start the game.</p>'}</div></div>`}
+  if(v.phase==='board'){const my=isHost||me===v.ctrl,full=v.cats.every(x=>x.vals.every(Boolean));
+    return sc+(s?(full&&v.round>1?'<p class="say" style="margin-bottom:10px">Second board. Values are doubled.</p>':''):`<p class="say" style="margin-bottom:10px">${on&&me===v.ctrl?'Your pick':nameOf(v.ctrl)+' picks'}${on&&isHost&&me!==v.ctrl?' <span class="soft" style="font-weight:400">(as host, you can pick for them)</span>':''}</p>`)+
+    `<div class="board" style="--n:${v.cats.length}">${v.cats.map((x,i)=>`<div class="cat"><h3>${esc(x.name)}</h3>${x.vals.map((n,r)=>`<button ${n?'':'class="used"'} ${n&&my?'':'disabled'} data-a="act" data-v='{"t":"pick","c":${i},"r":${r}}' aria-label="${n?esc(x.name)+' for '+n:'Played'}">${n?'$'+n:''}</button>`).join('')}</div>`).join('')}</div>
+    ${isHost&&!full?`<div class="row" style="margin-top:16px"><button class="line small" data-a="act" data-v='{"t":"endround"}'>Skip the rest of this board</button></div>`:''}`}
+  if(v.phase==='wager'){const my=v.mode!=='online'||me===c.ans,p=v.players.find(x=>x.id===c.ans);
+    return sc+clueCard('',`<h2>Wager clue</h2><p>${s?'You see':nameOf(c.ans)+' sees'} only the category until the wager is in.</p>`)+(my?betForm(c.ans,Math.max(p.score,1000*v.round),5):'<p class="say under">Waiting for the wager.</p>'+(isHost?`<button class="line small" data-a="act" data-v='{"t":"force"}'>Move on without waiting</button>`:''))}
+  if(v.phase==='read'||v.phase==='open'){const live=v.phase==='open';
+    const wrong=c.log.map(l=>`<p class="bad">${nameOf(l.pid)}: ${l.text?'"'+esc(l.text)+'"':'ran out of time'}</p>`).join('');
+    if(on){const out=c.tried.includes(me);return sc+clueCard(c.q)+`<div class="under">${wrong}${out?'<p class="say">You are out on this clue.</p>':`<button id="bz" class="buzz ${live?'live':''}" data-a="buzz" data-v="${esc(me)}">${live?'Buzz':'Wait for it'}</button><button class="line" data-a="act" data-v='{"t":"pass"}'>I don't know this one</button>`}</div>`}
+    return sc+clueCard(c.q)+`<div class="under">${wrong}<div class="buzzers">${v.players.map(p=>`<button class="buzz ${live&&!c.tried.includes(p.id)?'live':''}" ${c.tried.includes(p.id)?'disabled':''} data-a="buzz" data-v="${p.id}">${esc(p.name)}</button>`).join('')}</div><p class="soft">${live?'Buzz now.':'Buzzers open when they turn lime.'}</p><button class="line" data-a="act" data-v='{"t":"pass"}'>Nobody knows</button></div>`}
+  if(v.phase==='answer'){const my=!on||me===c.ans;
+    return sc+clueCard(c.q)+(my?(s?'':`<p class="say under">${on?'You buzzed first.':nameOf(c.ans)+', type your answer.'}</p>`)+answerForm(c.ans)+(s&&!c.wager?`<button type="button" class="line" data-a="skip">I don't know</button>`:'')+'</div></form>':`<p class="say under">${nameOf(c.ans)} is answering.</p>`)}
+  if(v.phase==='rebintro') return sc+`<div class="clue"><h2>Rebound round</h2><p class="q">${v.nq===1?'One clue':v.nq+' clues'} nobody got ${v.nq===1?'comes':'come'} back with a new angle, for half value. A wrong answer costs nothing.</p></div><div class="under">${isHost?`<button class="go" data-a="act" data-v='{"t":"next"}'>Start the rebounds</button>`:'<p class="say">The host will start it.</p>'}</div>`;
+  if(v.phase==='fwager'||v.phase==='fans'){const bet=v.phase==='fwager',who=on?(c.in.includes(me)?null:me):v.players.find(p=>!c.in.includes(p.id))?.id;
+    const top=sc+clueCard(bet?'':c.q,bet?'<h2>Final clue</h2><p>Set a wager from the category alone. You can risk your whole score, or up to $1,000 if you have less.</p>':'');
+    const skipB=isHost&&on?`<button class="line small" data-a="act" data-v='{"t":"force"}'>Move on without waiting</button>`:'';
+    if(!who)return top+`<div class="under"><p class="say">${c.in.length} of ${v.players.filter(p=>p.on).length} in. Waiting for the rest.</p>${skipB}</div>`;
+    const p=v.players.find(x=>x.id===who),key=v.phase+who;
+    if(v.mode==='local'&&passed!==key)return top+`<div class="under"><p class="say">Pass the device to ${esc(p.name)}.</p><button class="go" data-a="passok" data-v="${key}">I'm ${esc(p.name)}</button></div>`;
+    return top+(s?'':`<p class="say under">${esc(p.name)}</p>`)+(bet?betForm(who,Math.max(p.score,1000),0):answerForm(who,'Lock it in')+'</div></form>')}
+  if(v.phase==='reveal'){const ok=c.log.some(l=>l.ok),my=c.log.filter(l=>l.pid===mine()).pop(),key=v.gid+c.n;
+    const head=s?(ok?`Right. ${my.d?'+'+money(my.d):''}`:my?.text?`Not quite. ${my.d?money(my.d):'No penalty'}`:my?.timeout?'Out of time.'+(my.d?' '+money(my.d):''):'Here is the answer.'):ok?c.log.filter(l=>l.ok).map(l=>nameOf(l.pid)).join(' and ')+' got it.':'Nobody got it.';
+    const fix=l=>l.text||l.ok?`<button class="small line" data-a="act" data-v='{"t":"flip","i":${c.log.indexOf(l)}}'>${l.ok?'Mark it wrong':s?'I was right':'Give credit'}</button>`:'';
+    const nxt=isHost||me===v.ctrl?`<button id="next" class="go" data-a="act" data-v='{"t":"next"}'>${c.kind==='final'?'See the results':'Next'}</button>`:'<p class="soft">Waiting for the next pick.</p>';
+    return sc+`<div class="stack"><p class="say ${ok?'good':'bad'}" style="font-size:22px">${head}</p><p class="soft">${esc(c.q)}</p>
+    ${c.log.some(l=>l.text||!s)?`<div class="log">${c.log.map(l=>`<div><span>${s?'You said':nameOf(l.pid)}: <b>${l.text?esc(l.text):'no answer'}</b>${s?'':` <span class="${l.ok?'good':'bad'}">${l.d>0?'+':''}${money(l.d)}</span>`}</span>${isHost?fix(l):''}</div>`).join('')}</div>`:''}
+    <div class="row">${nxt}</div>${lesson(c.card,c.q)}
+    ${!s&&!my?`<button data-a="add" data-v="${key}" ${added[key]?'disabled':''}>${added[key]?'Added to your rebounds':"I didn't know it, add to my rebounds"}</button>`:''}</div>`}
+  if(v.phase==='over'){const r=[...v.players].sort((a,b)=>b.score-a.score),miss=[...new Set(sess.filter(x=>!x.ok).map(x=>x.id))].filter(card),right=sess.filter(x=>x.ok).length;
+    return`<div class="stack"><h2>${s?`You finished with ${money(r[0].score)}`:r[1]&&r[0].score===r[1].score?'A tie at the top':esc(r[0].name)+' wins with '+money(r[0].score)}</h2>
+    ${s?`<div class="stats"><div><b class="num">${right}</b>right</div><div><b class="num">${miss.length}</b>to learn</div><div><b class="num">${money(r[0].cor)}</b>Coryat score</div></div><p class="soft">A Coryat score leaves out wagers, the rebound round and the final. It is the fairest number to track from game to game.</p>${newBadges()}${v.ranked?nameForm(v.len,v.gid):'<p class="note">Only clocked games with every subject and built-in clues go on the leaderboard. This one is in your history.</p>'}`:`<div class="log">${r.map(p=>`<div><b>${esc(p.name)}</b><b class="num">${money(p.score)}</b></div>`).join('')}</div>${newBadges()}`}
+    <div class="row">${miss.length?`<button class="go" data-a="drill" data-v="${esc(miss.join(' '))}">Drill ${miss.length===1?'this miss':'these '+miss.length+' misses'}</button>`:''}${isHost?`<button ${miss.length?'':'class="go"'} data-a="act" data-v='{"t":"again"}'>Play again</button>`:''}<button data-a="home">${on?'Leave the room':'Home'}</button></div>
+    ${miss.length?`<h3 style="margin-top:12px">What to take away</h3><div class="list">${miss.map(id=>row(id)).join('')}</div>`:'<p>No misses to study. A clean sheet.</p>'}</div>`}
+  return''},
+drill(){
+  const d=U.d,c=card(d.id);
+  if(d.end&&d.daily)return dailyEnd(d.daily);
+  if(d.end){const f=d.first,ok=f.filter(x=>x.ok).length,n=inBook().filter(([,e])=>e.b>=5).length;
+    return`<div class="stack"><h2>${ok} of ${f.length} on the first try</h2><p>${f.length-ok?'The ones you missed are back in your rebounds.':'Every one moves further out. Next time will be a real test.'}${n?' '+plural(n,'answer')+' locked in for good.':''}</p><div class="row">${due().length?`<button class="go" data-a="drill">Keep going, ${due().length} due</button>`:''}<button ${due().length?'':'class="go"'} data-a="home">Home</button><button data-a="study">Study list</button></div>${newBadges()}<div class="list">${f.filter(x=>!x.ok).map(x=>row(x.id)).join('')}</div></div>`}
+  const top=d.daily?`<p class="soft" style="margin-bottom:10px">The daily ten. Clue ${P.daily[d.daily].g.length+1} of 10, ${right10(P.daily[d.daily])} right so far.</p>`:`<p class="soft" style="margin-bottom:10px">${esc(d.title)}. ${plural(d.q.length+1,'clue')} to go.</p>`;
+  if(!d.shown) return top+`<div class="clue"><div class="meta"><span>${esc(c.cat)}</span><span>${d.again?'Second look':P.cards[c.id]?.m?'Rebound':''}</span></div><p class="q">${esc(d.clue)}</p></div>${answerForm()}<button type="button" class="line" data-a="skip">I don't know</button></div></form>`;
+  return top+`<div class="stack"><p class="say ${d.ok?'good':'bad'}" style="font-size:22px">${d.ok?'Right.':d.text?'Not quite.':'Here is the answer.'}</p><p class="soft">${esc(d.clue)}</p>${d.text?`<div class="log"><div><span>You said: <b>${esc(d.text)}</b></span><button class="small line" data-a="dflip">${d.ok?'Mark it wrong':'I was right'}</button></div></div>`:''}<div class="row"><button id="next" class="go" data-a="dnext">Next</button></div>${lesson(c,d.clue)}</div>`},
+scores(){
+  const k=U.b==='daily'||!U.b?today():U.b,g=P.games,solos=g.filter(x=>x.m==='solo'&&x.b==='full'),best=solos.length?Math.max(...solos.map(x=>x.c)):null,avg=a=>a.reduce((n,x)=>n+x.c,0)/a.length,l5=solos.slice(-5),p5=solos.slice(-10,-5),hh=Object.values(P.h2h).sort((a,b)=>b.w+b.l+b.t-a.w-a.l-a.t),L={quick:'Quick',full:'One board',match:'Two boards'};
+  return`<section class="stack"><h2>High scores</h2>${pick('hsb','radio',[['daily','Today\'s ten'],['full','One board'],['match','Two boards'],['quick','Quick']],U.b||'daily')}${URL_?pick('hsw','radio',[['all','Everyone'],['here','This device']],U.where||'all'):''}
+  <div id="hsboard" data-k="${k}">${boardHTML(k)}</div>${URL_||self.claude?'':'<p class="soft">Scores stay on this device until the shared leaderboard is connected.</p>'}</section>
+  <section class="stack"><h2>Your record</h2><div class="stats"><div><b class="num">${streak()}</b>day streak</div><div><b class="num">${g.length}</b>${g.length===1?'game':'games'}</div><div><b class="num">${best==null?'None':money(best)}</b>best Coryat, one board</div></div>
+  ${l5.length>=3?`<p>Your last ${l5.length} one-board games average ${money(avg(l5))} Coryat${p5.length===5?`, ${avg(l5)>=avg(p5)?'up':'down'} ${money(Math.abs(avg(l5)-avg(p5)))} from the five before`:''}.</p>`:''}
+  ${g.length?`<div class="log">${g.slice(-8).reverse().map(x=>`<div><span><b>${L[x.b]||'Game'}</b>, ${x.m==='solo'?'solo':x.m==='online'?'online':'party'}<br><span class="soft">${new Date(x.t).toLocaleDateString('en-US',{month:'short',day:'numeric'})}, ${x.r} right, ${x.w} missed</span></span><b class="num">${money(x.s)}</b></div>`).join('')}</div>`:'<p class="soft">Finished games will be listed here.</p>'}</section>
+  ${hh.length?`<section class="stack"><h2>Head to head</h2><div class="log">${hh.slice(0,12).map(h=>`<div><b>${esc(h.n)}</b><span>${plural(h.w,'win')}, ${h.l} ${h.l===1?'loss':'losses'}${h.t?', '+plural(h.t,'tie'):''}</span></div>`).join('')}</div></section>`:''}
+  <section class="stack"><h2>${Object.keys(P.badges).length} of ${BADGES.length} badges</h2><div class="badges">${BADGES.map(([i,n,t])=>`<div class="${P.badges[i]?'won':''}"><b>${n}</b><span>${t}</span></div>`).join('')}</div></section>`},
+study(){
+  const b=inBook(),lock=b.filter(([,e])=>e.b>=5).length,d=due().length,st=Object.entries(P.areas).filter(([,s])=>s.r+s.w).map(([a,s])=>[a,s.r/(s.r+s.w),s.r+s.w]).sort((x,y)=>x[1]-y[1]);
+  return`<section class="stack"><h2>${b.length?'Your rebounds':'Nothing missed yet'}</h2>${b.length?`<div class="stats"><div><b class="num">${d}</b>due now</div><div><b class="num">${b.length-lock-d}</b>coming up</div><div><b class="num">${lock}</b>locked in</div></div>${d?`<button class="go" data-a="drill">Drill ${d>12?'the next 12':d===1?'it now':'all '+d+' now'}</button>`:''}`:'<p>Play a game or ten quick clues. Each miss lands here with its key facts, then comes back after 1, 3, 7 and 21 days. Five right in a row locks it in.</p>'}</section>
+  ${st.length?`<section class="stack"><h2>${st.length>1&&st[0][1]<st.at(-1)[1]?'Weakest: '+esc(st[0][0]):'By subject'}</h2><div class="subj">${st.map(([a,r,n])=>`<div><span>${esc(a)}</span><u><i style="width:${Math.max(2,r*100)}%"></i></u><b>${Math.round(r*100)}%</b></div>`).join('')}</div></section>`:''}
+  <section class="stack"><h2>Look it up</h2><input id="find" type="search" placeholder="Search answers and facts" aria-label="Search answers and facts" value="${esc(U.find||'')}">${pick('show','radio',[['miss','My misses'],...[...new Set(CATS.map(c=>c.area))].map(a=>[a,a])],U.show||(b.length?'miss':AREAS[0]))}<div class="list" id="found">${found()}</div></section>
+  <section class="stack"><h2>Add your own clues</h2><p>Paste rows from a spreadsheet, or type them with bars. A category needs five clues to appear on a board.</p><p class="soft">Category | Clue | Answer; other accepted answer | Key fact | Another fact</p><textarea id="own" aria-label="Your clues" placeholder="Arizona | This city was once the territorial capital | Prescott | It hosts the World's Oldest Rodeo"></textarea><p id="ownmsg" role="status"></p><div class="row"><button data-a="own">Add clues</button></div>${P.custom.length?`<div class="log">${P.custom.map((c,i)=>`<div><span><b>${esc(c.name)}</b>, ${plural(c.cards.length,'clue')}</span><button class="small line" data-a="delown" data-v="${i}">Remove</button></div>`).join('')}</div>`:''}</section>
+  <section class="stack"><h2>Move or reset progress</h2><p>Progress is saved ${cloud?'to your account':'in this browser'}. Copy a backup to carry it to another device, then paste it there.</p><textarea id="bk" aria-label="Backup text" placeholder="Paste a backup here"></textarea><p id="bkmsg" role="status"></p><div class="row"><button data-a="bcopy">Copy my backup</button><button data-a="bload">Load pasted backup</button><button class="line" data-a="reset">${U.sure?'Tap again to erase everything':'Reset progress'}</button></div></section>`}
+};
+function dailyEnd(k){const x=P.daily[k],s=right10(x);
+  return`<div class="stack"><h2>${s} of 10 today</h2><div class="pips" role="img" aria-label="${s} right, ${10-s} missed">${[...x.g].map(c=>`<i class="${c==='1'?'y':''}"></i>`).join('')}</div><p>${clock(x.ms)} on the clock. ${s<10?'Your misses are in your rebounds.':'A perfect ten.'} New clues at midnight.</p>
+  <div class="row"><button class="go" data-a="dshare">Share my result</button><button data-a="home">Home</button></div>${newBadges()}${nameForm(k,x.id)}
+  <h3 style="margin-top:12px">Today's board</h3><div id="hsboard" data-k="${k}" data-n="10">${boardHTML(k,10)}</div>
+  <h3 style="margin-top:12px">Today's answers</h3><div class="list">${dailySet(k).map(o=>row(o.id)).join('')}</div></div>`}
+const betForm=(who,max,min)=>`<form class="under" data-f="bet" data-p="${esc(who)}"><label class="stack" style="gap:6px"><b>Wager, ${money(min)} to ${money(max)}</b><input id="bet" type="number" inputmode="numeric" min="${min}" max="${max}" step="1" required></label><div class="row">${[['Quarter',.25],['Half',.5],['All of it',1]].map(([l,f])=>`<button type="button" class="small" data-a="setbet" data-v="${Math.max(min,Math.round(max*f))}">${l}</button>`).join('')}<button class="go">Place wager</button></div></form>`;
+const row=id=>{const c=card(id),e=P.cards[id];return`<details><summary>${esc(c.a)}<span>${e?.m?when(e):esc(c.cat)}</span></summary>${lesson(c)}</details>`};
+function found(){const t=(U.find||'').trim().toLowerCase(),b=inBook(),s=U.show||(b.length?'miss':AREAS[0]);
+  let ids=t?[...new Set([...Object.keys(CARD),...b.map(x=>x[0])])]:s==='miss'?b.sort((x,y)=>x[1].b-y[1].b||x[1].d-y[1].d).map(x=>x[0]):CATS.filter(c=>c.area===s).flatMap(c=>c.ids);
+  if(t)ids=ids.filter(id=>{const c=card(id);return[c.a,...c.alt,c.q,...c.k,c.cat].join(' ').toLowerCase().includes(t)});
+  return ids.length?ids.slice(0,150).map(row).join(''):`<p class="soft">${t?'No answer matches that.':'No misses here yet.'}</p>`}
+
+let last='',lastKey='';
+function render(){
+  const html=VIEW[U.view](),key=U.view+(U.view==='game'?V.phase+(V.cur?.n||'')+(V.cur?.in?.length||0)+(V.cur?.ans||'')+passed:U.view==='drill'?U.d.id+U.d.shown+U.d.count:''),fresh=key!==lastKey;
+  if(html!==last){
+    const keep=fresh?[]:[...app.querySelectorAll('input:not([type=radio]):not([type=checkbox]),textarea')].map(e=>[e.id,e.value]),f=document.activeElement?.id;
+    app.innerHTML=last=html;
+    for(const [i,v] of keep){const e=i&&document.getElementById(i);if(e)e.value=v}
+    if(!fresh&&f)document.getElementById(f)?.focus({preventScroll:true});
+  }
+  if(fresh){lastKey=key;scrollTo(0,0);const e=$('#ans')||$('#bet')||$('#next');e?.focus({preventScroll:true});
+    if(U.view==='game'&&V.cur)$('#live').textContent=V.phase==='reveal'?'Answer: '+V.cur.card.a:V.cur.q||V.cur.cat}
+  const g=U.view==='game'||U.view==='drill';$('#navquit').hidden=!g;$('#navplay').hidden=$('#navstudy').hidden=$('#navscores').hidden=g;
+  $('#navplay').toggleAttribute('aria-current',false);for(const [i,v] of [['#navplay',!['study','scores'].includes(U.view)],['#navstudy',U.view==='study'],['#navscores',U.view==='scores']])v?$(i).setAttribute('aria-current','page'):$(i).removeAttribute('aria-current');
+  $('#snd').setAttribute('aria-pressed',P.sound);
+}
+setInterval(()=>{const t=$('#time');if(t&&V&&endAt)t.style.width=Math.max(0,(endAt-performance.now())/V.total*100)+'%'},100);
+const go=(view,x={})=>{U={view,...x};render()};
+
+/* ---------- drills ---------- */
+function startDaily(){const k=today(),x=P.daily[k]||(P.daily[k]={id:uid(),g:'',ms:0});for(const o of Object.keys(P.daily).sort().slice(0,-60))delete P.daily[o];save();fresh=[];
+  U={view:'drill',where:'all',d:{daily:k,q:dailySet(k).slice(x.g.length),first:[],count:0,tries:{}}};loadShared(k);nextDrill()}
+function drill(ids,title){fresh=[];const q=ids.slice(0,12);if(!q.length)return go('home');U={view:'drill',d:{title,q:q.map(id=>({id})),first:[],count:0,tries:{}}};nextDrill()}
+function nextDrill(){const d=U.d,x=d.q.shift();if(x)d.at=performance.now();if(!x){d.end=true;d.count++;return render()}
+  const c=card(x.id),all=asks(c),e=P.cards[c.id];
+  if(x.clue)return Object.assign(d,{id:x.id,clue:x.clue,shown:false,ok:false,text:'',again:false,count:d.count+1}),render();
+  let i=e?.m?((e.i??0)+1)%all.length:0;if(x.not===all[i])i=(i+1)%all.length;
+  Object.assign(d,{id:x.id,clue:all[i],shown:false,ok:false,text:'',again:!!x.not,count:d.count+1});render()}
+function gradeDrill(text){const d=U.d;if(d.shown)return;d.ms=performance.now()-d.at;d.text=text.slice(0,80);d.ok=judge(text,card(d.id),d.clue);d.shown=true;tone(...(d.ok?SND.right:SND.wrong));render()}
+function closeDrill(){const d=U.d,c=card(d.id);if(!d.shown)return;record(c,d.ok,d.clue);
+  if(d.daily){const x=P.daily[d.daily];x.g+=d.ok?'1':'0';x.ms+=Math.round(d.ms);if(x.g==='1111111111')award('perfect');save();d.shown=false;return}
+  if(!d.again)d.first.push({id:d.id,ok:d.ok});
+  d.tries[d.id]=(d.tries[d.id]||0)+1;if(!d.ok&&d.tries[d.id]<3)d.q.push({id:d.id,not:d.clue});d.shown=false}
+
+/* ---------- online rooms: WebRTC through PeerJS, host is the authority ---------- */
+const NET={host:false,client:false,lost:false,peer:null,conns:new Map(),conn:null,
+  lib(){return self.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=self.REBOUND_PEERJS||'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.append(s)})},
+  id:c=>'rebound-trivia-'+c.toLowerCase(),
+  async open(name,set){
+    await this.lib();
+    for(let n=0;n<5;n++){const code=Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ'[rnd(23)]).join('');
+      const p=new Peer(this.id(code),self.REBOUND_PEER||{});
+      const r=await new Promise(ok=>{const t=setTimeout(()=>ok('timeout'),15000);p.once('open',()=>{clearTimeout(t);ok('ok')});p.once('error',e=>{clearTimeout(t);ok(e.type)})});
+      if(r==='ok'){this.peer=p;this.host=true;me='h0';newGame('online',[{id:me,name}],set);G.room=code;p.on('connection',c=>this.accept(c));p.on('error',()=>{});p.on('disconnected',()=>{if(this.host)setTimeout(()=>{try{p.reconnect()}catch{}},1000)});this.wake();push();return}
+      p.destroy();if(r!=='unavailable-id')throw new Error(r)}
+    throw new Error('busy')},
+  accept(c){let pid=null;
+    c.on('data',m=>{ if(!m||typeof m!=='object'||!G)return;
+      if(m.t==='hi'){const name=String(m.name||'Player').replace(/\s+/g,' ').trim().slice(0,16)||'Player';
+        let p=G.players.find(x=>x.id===m.pid&&x.id!==me)||G.players.find(x=>!x.on&&x.id!==me&&x.name.toLowerCase()===name.toLowerCase());
+        if(!p){if(G.players.length>=8){c.send({t:'full'});return}let nm=name,i=2;while(G.players.some(x=>x.name.toLowerCase()===nm.toLowerCase()))nm=name.slice(0,14)+' '+i++;
+          p={id:'j'+Date.now().toString(36)+rnd(1e6),name:nm,score:0,cor:0,on:true};G.players.push(p)}
+        p.on=true;pid=p.id;const old=this.conns.get(pid);this.conns.set(pid,c);if(old&&old!==c)old.close();c.send({t:'you',pid});push();return}
+      if(pid&&m.t==='act'&&m.a) act(pid,m.a)});
+    const gone=()=>{if(!pid||this.conns.get(pid)!==c||!G)return;this.conns.delete(pid);const p=pl(pid);if(p){if(G.phase==='lobby')G.players=G.players.filter(x=>x!==p);else p.on=false;
+      const k=G.cur;if(G.phase==='answer'&&k.ans===pid){answered(pid,'',true)}else if(G.phase==='wager'&&k.ans===pid){k.bet=5;answered(pid,'',true)}else if(G.phase==='open'&&active().every(x=>k.tried[x.id]))reveal();else if(G.phase==='fwager'&&!waitOn(k.bets))enter('fans');else if(G.phase==='fans'&&!waitOn(k.texts))settleFinal();
+      if(G.ctrl===pid&&active().length)G.ctrl=active()[0].id}push()};
+    c.on('close',gone);c.on('error',gone)},
+  send(v){for(const c of this.conns.values())try{c.open&&c.send({t:'view',v})}catch{}},
+  async join(code,name){await this.lib();this.leave();this.code=code;this.name=name;this.client=true;this.tries=0;return this.dial()},
+  dial(){return new Promise((ok,no)=>{
+    this.peer?.destroy();const p=this.peer=new Peer(self.REBOUND_PEER||{});let live=false;const t=setTimeout(()=>fail('timeout'),15000);
+    const fail=e=>{clearTimeout(t);if(p!==this.peer)return;if(!live)no(new Error(e))};
+    p.on('error',e=>fail(e.type));
+    p.on('open',()=>{const c=this.conn=p.connect(this.id(this.code),{reliable:true});let pid=null;try{pid=sessionStorage.getItem('rebound.pid.'+this.code)}catch{}
+      c.on('open',()=>c.send({t:'hi',pid,name:this.name}));
+      c.on('data',m=>{ if(p!==this.peer||!m)return; if(m.t==='you'){me=String(m.pid);try{sessionStorage.setItem('rebound.pid.'+this.code,me)}catch{}}
+        if(m.t==='full')fail('full');
+        if(m.t==='view'&&m.v&&Array.isArray(m.v.players)){if(!live){live=true;clearTimeout(t);this.wake();ok()}this.lost=false;this.tries=0;onView(m.v)}});
+      c.on('close',()=>{if(p===this.peer&&this.client&&live)this.retry()})});
+  })},
+  retry(){if(!this.client||this.busy)return;if(V?.phase==='over')return;this.lost=true;render();if(this.tries++>12){this.leave();return go('online',{err:'The room has closed.'})}
+    this.busy=true;setTimeout(()=>{this.busy=false;if(this.client)this.dial().catch(()=>this.retry())},1500)},
+  toHost(a){try{this.conn.send({t:'act',a})}catch{this.retry()}},
+  async wake(){try{this.lock=await navigator.wakeLock.request('screen')}catch{}},
+  leave(){const p=this.peer;this.host=this.client=this.lost=false;this.peer=this.conn=null;this.conns.clear();p?.destroy();try{this.lock?.release()}catch{}}
+};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(NET.client||NET.host)NET.wake();if(NET.client&&!NET.lost&&!NET.conn?.open)NET.retry()});
+addEventListener('pagehide',()=>{if(V?.phase==='reveal'){commit(V);stash()}if(NET.client)try{NET.conn.close()}catch{}});
+const netErr=e=>({'peer-unavailable':'No open room has that code. Check it with the host.',full:'That room already has eight players.',load:"Couldn't load the connection library. Check your internet and try again."}[e.message]||"Couldn't connect. Some school and work networks block this, so try another network or cell data.");
+
+/* ---------- input ---------- */
+function quit(){if(V){commit(V);stash()}clearTimeout(timer);clearTimeout(bzT);if(U.view==='drill')closeDrill();NET.leave();G=null;V=null;go('home')}
+const A={
+  home(){quit();if(location.hash)history.replaceState(null,'',location.pathname+location.search)}, study(){quit();go('study')}, quit(){A.home()},
+  async daily(v,b){quit();b?.setAttribute('aria-busy','true');await Promise.race([extraReady,new Promise(r=>setTimeout(r,3000))]);if(U.view==='home')startDaily()}, scores(v){quit();go('scores',{b:v||'daily'});loadShared(U.b==='daily'?today():U.b);flush()}, retry(v){loadShared(v,true);redrawBoard(v);flush()},
+  async dshare(v,b){const k=U.d.daily,x=P.daily[k],url=self.claude?'':location.href.split('#')[0],t=`Rebound daily, ${k.slice(6)}: ${right10(x)} of 10 in ${clock(x.ms)}\n${[...x.g].map(c=>c==='1'?'\u{1F7E9}':'\u{1F7E5}').join('')}`+(url?'\n'+url:'');
+    try{if(navigator.share&&!self.claude)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);b.textContent='Copied, ready to paste'}}catch(e){if(e.name!=='AbortError')b.textContent="Couldn't copy here"}},
+  snd(){P.sound=!P.sound;save();render();tone(...SND.right)},
+  setup(v){go('setup',{mode:v})}, online(){go('online')},
+  resume(){const g=read('rebound.game');if(!g||g.hist.concat(g.cur||[]).some(x=>!card(x.id))||g.cats.some(c=>c.ids.some(i=>!card(i)))){write('rebound.game',null);return render()}G=g;V=null;passed='';arm();push()},
+  act(v){send(JSON.parse(v))},
+  buzz(v){if(performance.now()<locked)return;if(V.phase==='read'){locked=performance.now()+500;const b=$('#bz');if(b){b.textContent='Too early';setTimeout(()=>{if(b.isConnected&&V.phase==='read')b.textContent='Wait for it'},500)}return}
+    send({t:'buzz',rt:performance.now()-openedAt},v)},
+  skip(){U.view==='drill'?gradeDrill(''):send({t:'ans',x:''})},
+  setbet(v){$('#bet').value=v}, passok(v){passed=v;render()}, add(v){added[v]=1;render()},
+  async share(v,b){try{if(navigator.share)await navigator.share({title:'Rebound trivia',url:v});else{await navigator.clipboard.writeText(v);b.textContent='Link copied'}}catch(e){if(e.name!=='AbortError')b.textContent='Copy the link below'}},
+  drill(v){const ids=v?v.split(' '):due(),t=v?'Misses from your game':'Rebounds';quit();drill(ids,t)},
+  quick(){const c=Object.values(CARD).map(x=>{const s=P.areas[x.area];return[x.id,Math.random()+(P.cards[x.id]?1:0)+(P.fresh?.[x.id]||0)-(s&&s.r+s.w>=5?s.w/(s.r+s.w)*.4:0)]}).sort((a,b)=>a[1]-b[1]).slice(0,10).map(x=>x[0]);P.fresh=P.fresh||{};c.forEach(i=>P.fresh[i]=(P.fresh[i]||0)+1);save();drill(c,'Quick clues')},
+  dnext(){closeDrill();nextDrill()}, dflip(){U.d.ok=!U.d.ok;render()},
+  own(){const rows=$('#own').value.split('\n').map(l=>(l.includes('\t')?l.split('\t'):l.split('|')).map(x=>x.trim())).filter(r=>r.join(''));let n=0,bad=0;
+    for(const [cat,q,ans,...k] of rows){if(!cat||!q||!ans){bad++;continue}const a=ans.split(';').map(x=>x.trim()).filter(Boolean);if(!a.length){bad++;continue}let c=P.custom.find(x=>x.name.toLowerCase()===cat.toLowerCase());if(!c)P.custom.push(c={name:cat.slice(0,40),cards:[]});
+      const id='own.'+slug(cat)+'.'+slug(a[0])+'.'+c.cards.length+rnd(1e6);c.cards.push({id,a:a[0],alt:a.slice(1),q,k:k.filter(Boolean),h:'',cat:c.name,area:'My clues'});n++}
+    loadCustom();save();render();if(!bad)$('#own').value='';$('#ownmsg').textContent=(n?plural(n,'clue')+' added. ':'')+(bad?plural(bad,'row')+' skipped: each needs a category, a clue and an answer.':n?'':'Paste some rows first.')},
+  delown(v){P.custom.splice(+v,1);loadCustom();save();render()},
+  async bcopy(){const t=JSON.stringify(P);$('#bk').value=t;try{await navigator.clipboard.writeText(t);$('#bkmsg').textContent='Backup copied.'}catch{$('#bk').select();$('#bkmsg').textContent='Select the text above and copy it.'}},
+  bload(){try{const o=JSON.parse($('#bk').value);if(o.v!==1)throw 0;merge({...o,reset:P.reset});loadCustom();save();$('#bk').value='';render();$('#bkmsg').textContent='Backup loaded.'}catch{$('#bkmsg').textContent="That doesn't look like a Rebound backup. Copy the whole text and try again."}},
+  reset(){if(!U.sure){U.sure=1;return render()}P={...blank(),reset:Date.now(),name:P.name};loadCustom();save();write('rebound.game',null);go('study')}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;A[b.dataset.a](b.dataset.v,b)});
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.f,p=f.dataset.p,err=t=>{const x=$('#err');if(x)x.textContent=t};
+  if(k==='ans'){const t=$('#ans').value.trim();if(!t)return;U.view==='drill'?gradeDrill(t):send({t:'ans',x:t},p)}
+  if(k==='hs'){const n=$('#hsn').value.replace(/[^\p{L}\p{N} ._'-]/gu,'').replace(/\s+/g,' ').replace(/^[ ._'-]+/,'').trim().slice(0,16);if(!n){$('#hsn').value='';$('#hsn').placeholder='Use letters or numbers';return}P.name=n;const b=f.dataset.k,p=V?.players[0],x=U.view==='drill'&&P.daily[b];
+    saveScore(b,x?{id:x.id,n,s:right10(x),c:0,ms:x.ms,t:Date.now()}:{id:V.gid,n,s:p.score,c:p.cor,ms:0,t:Date.now()});render()}
+  if(k==='bet')send({t:'bet',n:+$('#bet').value},p);
+  if(k==='setup'){const m=U.mode,val=n=>f.querySelector(`[name=${n}]:checked`)?.value;
+    P.setup={len:val('len')||'full',timer:val('timer')||P.setup.timer,lean:$('#lean').checked,areas:[...f.querySelectorAll('[name=areas]:checked')].map(x=>x.value)};
+    let names=m==='solo'?['You']:[0,1,2,3].map(i=>$('#pn'+i)?.value.trim()||(i<2&&m==='local'?'Player '+(i+1):'')).filter(Boolean);
+    if(m!=='solo'&&$('#pn0').value.trim())P.name=names[0];save();V=null;passed='';sess=[];
+    if(m==='online'){const b=f.querySelector('.go');b.disabled=true;b.textContent='Opening';try{await NET.open(names[0],P.setup)}catch(x){NET.leave();b.disabled=false;b.textContent='Open the room';err(netErr(x))}return}
+    newGame(m,names.map(name=>({name})),P.setup);deal();push()}
+  if(k==='join'){P.name=$('#jn').value.trim();save();const code=$('#jc').value.trim().toUpperCase(),b=f.querySelector('.go');b.disabled=true;b.textContent='Connecting';V=null;sess=[];try{await NET.join(code,P.name)}catch(x){NET.leave();b.disabled=false;b.textContent='Join';err(netErr(x))}}
+});
+document.addEventListener('input',e=>{if(e.target.id==='find'){U.find=e.target.value;$('#found').innerHTML=found()}});
+document.addEventListener('change',e=>{if(e.target.name==='hsb'){U.b=e.target.value;render();loadShared(U.b==='daily'?today():U.b)}if(e.target.name==='hsw'){U.where=e.target.value;render()}
+  if(e.target.name==='show'){U.show=e.target.value;U.find='';$('#find').value='';$('#found').innerHTML=found()}});
+document.addEventListener('keydown',e=>{if(U.view!=='game'||!V||e.repeat||/INPUT|TEXTAREA/.test(e.target.tagName)||!['read','open'].includes(V.phase))return;
+  if(V.mode==='online'&&e.code==='Space'){e.preventDefault();if(!V.cur.tried.includes(me))A.buzz(me)}
+  if(V.mode==='local'&&V.players[e.key-1]){e.preventDefault();const p=V.players[e.key-1].id;if(!V.cur.tried.includes(p))A.buzz(p)}});
+function fromHash(){const m=/^#([A-Za-z]{4})$/.exec(location.hash);if(m&&!NET.host&&!NET.client)go('online',{code:m[1].toUpperCase()});return m}
+addEventListener('hashchange',fromHash);
+if(!fromHash())render();
+/* weekly additions: read clues.txt fresh, keep a copy for offline play */
+const extraReady=(async()=>{try{const x=await fetch('clues.txt',{cache:'no-cache',signal:AbortSignal.timeout?.(8000)});if(!x.ok)return;const t=await x.text();if(/^\s*</.test(t)||t===read('rebound.extra'))return;write('rebound.extra',t);if(U.view==='drill'||V)return;loadExtra(t);relearn();if(['home','setup'].includes(U.view)&&!/INPUT/.test(document.activeElement?.tagName))render()}catch{}})();
+flush();addEventListener('online',flush);
+
+/* On claude.ai, also keep progress with the viewer's account. */
+(async()=>{try{if(!self.claude?.use)return;const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const id=db&&user&&await user.id();if(!id)return;
+  const ref=db.doc('data/users/'+id+'/progress');ref.onSnapshot(s=>{if(s.metadata?.fromCache)return;const first=!cloud;if(s.exists){merge(JSON.parse(JSON.stringify(s.data())));loadCustom()}cloud=ref;write('rebound',P);if(first&&['home','study','scores'].includes(U.view)&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName))render()},()=>{})}catch{}})();
+self.__rb={judge,who:q=>Object.values(CARD).find(c=>asks(c).includes(q)).a,asks,dailySet,CATS,get SHARED(){return SHARED},card:id=>card(id),get G(){return G},get P(){return P},CARD};
+}
+
+</script>
+</body>
+</html>
