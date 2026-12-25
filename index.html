@@ -440,16 +440,17 @@ function addLocal(k,e){const b=P.board[k]||(P.board[k]=[]);if(!b.some(x=>x.id===
   const old=Object.keys(P.board).filter(isDaily).sort().slice(0,-14);for(const x of old)delete P.board[x]}
 const localTop=k=>{const seen=new Set();return(P.board[k]||[]).filter(e=>{const n=e.n.toLowerCase();return!seen.has(n)&&seen.add(n)}).slice(0,25)};
 function streak(){const d=new Date(),has=new Set(P.days);let n=0;if(!has.has(dayKey(d)))d.setDate(d.getDate()-1);while(has.has(dayKey(d))){n++;d.setDate(d.getDate()-1)}return n}
-async function net(url,opt){const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);try{const j=await(await fetch(url,{...opt,signal:c.signal})).json();if(!j||typeof j!=='object')throw 0;return j}finally{clearTimeout(t)}}
+async function net(url,opt,ms=20000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const j=await(await fetch(url,{...opt,signal:c.signal})).json();if(!j||typeof j!=='object')throw 0;return j}finally{clearTimeout(t)}}
 const cleanRows=(k,a)=>(Array.isArray(a)?a:[]).map(e=>({id:String(e.id),n:String(e.n).slice(0,16),s:+e.s||0,c:+e.c||0,ms:+e.ms||0,t:+e.t||0})).sort(cmp(k)).slice(0,25);
 async function loadShared(k,force){if(!URL_)return;const o=SHARED[k];if(o&&(o.busy||(!force&&Date.now()-o.t<30000)))return;SHARED[k]={...o,busy:true,err:false,t:Date.now()};
-  try{const j=await net(URL_+(URL_.includes('?')?'&':'?')+'board='+encodeURIComponent(k));if(!j.ok)throw 0;SHARED[k]={rows:cleanRows(k,j.rows),t:Date.now()}}catch{SHARED[k]={...o,busy:false,err:true,t:Date.now()}}
+  try{const u=URL_+(URL_.includes('?')?'&':'?')+'board='+encodeURIComponent(k),j=await net(u,{},7000).catch(()=>net(u)); // Apps Script sometimes stalls once, then answers
+    if(!j.ok)throw 0;SHARED[k]={rows:cleanRows(k,j.rows),t:Date.now()}}catch{SHARED[k]={...o,busy:false,err:true,t:Date.now()}}
   redrawBoard(k)}
-let flushing=false;
+let flushing=false,again=0;
 async function flush(){ // send saved scores; whatever fails stays queued for next time
   if(!URL_||flushing||!P.outbox.length)return;flushing=true;
   for(const e of [...P.outbox]){try{const j=await net(URL_,{method:'POST',body:JSON.stringify(e)});if(!j.ok&&j.retry)break;P.outbox=P.outbox.filter(x=>x.id!==e.id);if(j.ok)SHARED[e.board]={rows:cleanRows(e.board,j.rows),t:Date.now()}}catch{break}}
-  flushing=false;save();for(const k in SHARED)redrawBoard(k);const x=$('#sent');if(x)x.textContent=sentText(x.dataset.v)}
+  flushing=false;if(P.outbox.length&&again<4)setTimeout(flush,8000*++again);else again=0;save();for(const k in SHARED)redrawBoard(k);const x=$('#sent');if(x)x.textContent=sentText(x.dataset.v)}
 function saveScore(k,e){addLocal(k,e);if(URL_&&!P.outbox.some(x=>x.id===e.id))P.outbox.push({board:k,id:e.id,n:e.n,s:e.s,c:e.c,ms:e.ms});save();flush()}
 const mineIds=()=>new Set([...P.games.map(g=>g.id),...Object.values(P.daily).map(d=>d.id)]);
 const clock=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
