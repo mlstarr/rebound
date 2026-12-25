@@ -4,7 +4,8 @@ A trivia practice game. Every clue you miss teaches the facts around its answer,
 
 Play: https://mlstarr.github.io/rebound/
 
-- Solo games, a daily ten, party mode on one device and online rooms
+- Solo games and a daily ten
+- Buzzer board or trivia night with friends, on one device or in an online room
 - High scores, streaks, badges and head-to-head records
 - 600 answers, half quiz show style and half bar trivia
 - Not affiliated with any TV quiz show
