@@ -25,4 +25,4 @@ Add categories to the bottom of `clues.txt` in the format described there, then 
 
 ## Shared leaderboard
 
-High scores stay on each player's device until `LEADERBOARD_URL`, near the top of `index.html`, holds an Apps Script web app URL.
+Shared scores go to a Google Sheet through the Apps Script web app set as `LEADERBOARD_URL`, near the top of `index.html`. To remove a score, delete its row in the Sheet's Scores tab.
