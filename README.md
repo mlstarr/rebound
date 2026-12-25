@@ -7,7 +7,7 @@ Play: https://mlstarr.github.io/rebound/
 - Solo games and a daily ten
 - Buzzer board or trivia night with friends, on one device or in an online room
 - High scores, streaks, badges and head-to-head records
-- 600 answers, half quiz show style and half bar trivia
+- 1,000 answers, half quiz show style and half bar trivia
 - Not affiliated with any TV quiz show
 
 ## Files
@@ -17,7 +17,8 @@ Play: https://mlstarr.github.io/rebound/
 | `index.html` | The whole game, including the original clue bank |
 | `clues.txt` | Categories added since launch. The game reads it each time it opens |
 | `check-clues.mjs` | Checks `clues.txt` for format errors, duplicates and clues that give away the answer |
-| `leaderboard.gs` | Google Apps Script for the optional shared leaderboard. Setup steps are at the top of the file |
+| `checked.txt` | Which original categories have been checked against sources |
+| `leaderboard.gs` | Google Apps Script for the shared leaderboard and clue reports. Setup steps are at the top of the file |
 
 ## Adding clues
 
@@ -28,3 +29,5 @@ Add categories to the bottom of `clues.txt` in the format described there, then 
 ## Shared leaderboard
 
 Shared scores go to a Google Sheet through the Apps Script web app set as `LEADERBOARD_URL`, near the top of `index.html`. To remove a score, delete its row in the Sheet's Scores tab.
+
+Players can report a clue from its lesson card. Reports land in the Sheet's Reports tab.

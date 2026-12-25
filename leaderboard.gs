@@ -1,5 +1,5 @@
 /**
- * Rebound trivia: shared leaderboard. Stores scores in a Google Sheet.
+ * Rebound trivia: shared leaderboard and clue reports. Stores both in a Google Sheet.
  *
  * Set up once:
  * 1. Make a new Google Sheet, then open Extensions > Apps Script.
@@ -10,11 +10,14 @@
  *
  * After changing this code, use Deploy > Manage deployments > Edit > New version,
  * so the URL stays the same. To remove a score, delete its row in the Scores tab.
+ * Problems that players report with clues appear in the Reports tab.
  */
 const TAB = 'Scores';
 const HEAD = ['id', 'board', 'name', 'score', 'coryat', 'ms', 'saved'];
 const MAX = { quick: 60000, full: 150000, match: 600000 };
 const SHOW = 25;
+const REPORTS = 'Reports';
+const REPORT_HEAD = ['when', 'answer', 'category', 'problem', 'they typed', 'details', 'clue', 'id'];
 
 function doGet(e) {
   const board = String((e && e.parameter && e.parameter.board) || '');
@@ -25,6 +28,7 @@ function doGet(e) {
 function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents); } catch (err) { return out({ ok: false, error: 'Bad request' }); }
+  if (d && d.kind === 'report') return addReport(d);
   const board = String(d.board || ''), id = String(d.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 30), daily = board.indexOf('daily-') === 0;
   const name = cleanName(d.n), s = Math.round(Number(d.s)), c = Math.round(Number(d.c) || 0), ms = Math.round(Number(d.ms) || 0);
   if (!okBoard(board) || !id || !name || !isFinite(s)) return out({ ok: false, error: 'Bad score' });
@@ -44,6 +48,26 @@ function doPost(e) {
       SpreadsheetApp.flush();
     }
     return out({ ok: true, rows: top(board) });
+  } finally { lock.releaseLock(); }
+}
+
+/** One row per reported clue. Text only: a leading space stops anything being read as a formula. */
+function addReport(d) {
+  const t = function (v, n) { v = String(v == null ? '' : v).replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, n); return /^[=+\-@]/.test(v) ? ' ' + v : v; };
+  const id = String(d.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 30), answer = t(d.answer, 60);
+  if (!id || !answer) return out({ ok: false, report: true, error: 'Bad report' });
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return out({ ok: false, retry: true });
+  try {
+    const cache = CacheService.getScriptCache(), n = Number(cache.get('reports') || 0);
+    if (n > 40) return out({ ok: false, retry: true });
+    cache.put('reports', String(n + 1), 60);
+    const ss = SpreadsheetApp.getActiveSpreadsheet(); let sh = ss.getSheetByName(REPORTS);
+    if (!sh) { sh = ss.insertSheet(REPORTS); sh.getRange(1, 1, 1, REPORT_HEAD.length).setValues([REPORT_HEAD]); sh.setFrozenRows(1); }
+    const last = sh.getLastRow(), from = Math.max(2, last - 200), ids = last > 1 ? sh.getRange(from, REPORT_HEAD.length, last - from + 1, 1).getValues() : [];
+    if (last > 5000 || ids.some(function (r) { return String(r[0]) === id; })) return out({ ok: true, report: true });
+    sh.getRange(last + 1, 1, 1, REPORT_HEAD.length).setValues([[new Date(), answer, t(d.cat, 60), t(d.why, 60), t(d.said, 80), t(d.note, 200), t(d.clue, 300), id]]);
+    return out({ ok: true, report: true });
   } finally { lock.releaseLock(); }
 }
 

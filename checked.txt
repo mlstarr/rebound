@@ -1,0 +1,3 @@
+// Categories in index.html whose clues, facts and hooks have been checked against sources.
+// One per line: YYYY-MM-DD | Category name
+// Categories in clues.txt are checked before they are added, so they are not listed here.
