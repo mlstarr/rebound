@@ -6,6 +6,7 @@ Play: https://mlstarr.github.io/rebound/
 
 - Solo games, a daily ten, party mode on one device and online rooms
 - High scores, streaks, badges and head-to-head records
+- 600 answers, half quiz show style and half bar trivia
 - Not affiliated with any TV quiz show
 
 ## Files
