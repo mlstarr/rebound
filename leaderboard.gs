@@ -14,7 +14,7 @@
  */
 const TAB = 'Scores';
 const HEAD = ['id', 'board', 'name', 'score', 'coryat', 'ms', 'saved'];
-const MAX = { quick: 60000, full: 150000, match: 600000 };
+const MAX = { quick: 60000, full: 150000, match: 600000, surv: 2000 };
 const SHOW = 25;
 const REPORTS = 'Reports';
 const REPORT_HEAD = ['when', 'answer', 'category', 'problem', 'they typed', 'details', 'clue', 'id'];

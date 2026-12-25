@@ -2,7 +2,7 @@
 // Run in the folder with index.html and clues.txt:  node check-clues.mjs
 import { readFileSync } from 'node:fs';
 const QUIZ = ['Science', 'World history', 'U.S. history', 'Geography', 'Literature', 'Arts and music', 'Myth and belief', 'Words and pop culture'];
-const PUB = ['Movies', 'TV', 'Pop and rock', 'Sports and games', 'Food and drink', 'Animals and nature', 'Brands and inventions', 'Odds and ends'];
+const PUB = ['Movies', 'TV', 'Pop and rock', 'Sports and games', 'Food and drink', 'Animals and nature', 'Brands and inventions', 'Odds and ends', 'Disney', 'Big franchises'];
 const AREAS = [...QUIZ, ...PUB];
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().replace(/^(the|a|an) /, '');
 const errs = [], warns = [], cats = [], names = new Map(), answers = new Map(), facts = new Map();
