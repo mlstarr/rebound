@@ -35,10 +35,10 @@ self.LEADERBOARD_URL = LEADERBOARD_URL;
 <body>
 <style>
 header{display:flex;align-items:center;gap:6px;min-height:64px}
-header b{font:400 21px "Paytone One",Figtree,sans-serif;margin-right:auto;display:flex;gap:9px;align-items:center}
-header button{background:none;padding:8px 12px}#snd svg,#voice svg{display:block}@media(max-width:440px){header b span{display:none}}#snd[aria-pressed=true] .off,#snd[aria-pressed=false] .on,#voice[aria-pressed=true] .off,#voice[aria-pressed=false] .on{display:none}#voice[aria-pressed=true]{color:var(--ball)}header button[aria-current=page]{box-shadow:inset 0 -3px var(--ball);border-radius:0}
+
+header button{background:none;padding:8px 12px}#logo{font:400 21px "Paytone One",Figtree,sans-serif;margin:0 auto 0 -8px;padding:8px;display:flex;gap:9px;align-items:center}#logo:disabled{opacity:1}#logo:disabled:active{transform:none}#snd svg,#voice svg{display:block}@media(max-width:440px){#logo span{display:none}}#snd[aria-pressed=true] .off,#snd[aria-pressed=false] .on,#voice[aria-pressed=true] .off,#voice[aria-pressed=false] .on{display:none}#voice[aria-pressed=true]{color:var(--ball)}header button[aria-current=page]{box-shadow:inset 0 -3px var(--ball);border-radius:0}
 </style>
-<header><b><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#d9f24b"/><path d="M4 5c6 4 6 12 0 16M22 5c-6 4-6 12 0 16" fill="none" stroke="#fff" stroke-width="2"/></svg><span>Rebound</span></b>
+<header><button id="logo" data-a="home" aria-label="Rebound, home page"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#d9f24b"/><path d="M4 5c6 4 6 12 0 16M22 5c-6 4-6 12 0 16" fill="none" stroke="#fff" stroke-width="2"/></svg><span>Rebound</span></button>
 <button id="navplay" data-a="home">Play</button><button id="navstudy" data-a="study">Study</button><button id="navscores" data-a="scores">Scores</button><button id="navquit" data-a="quit" hidden>Quit</button><button id="voice" data-a="voice" aria-label="Read clues aloud" aria-pressed="false" title="Read clues aloud" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4z"/><path class="on" d="M8 9h8M8 12h5"/><path class="off" d="M9 8l6 5M15 8l-6 5"/></svg></button><button id="snd" data-a="snd" aria-label="Sound" aria-pressed="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="on" d="M16.5 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/><path class="off" d="M17 9.500l5 5M22 9.500l-5 5"/></svg></button></header>
 
 <style>
@@ -2476,7 +2476,7 @@ function render(){
   if(fresh){lastKey=key;scrollTo(0,0);const e=$('#ans')||$('#bet')||$('#next');if(!TV)e?.focus({preventScroll:true});
     if(U.view==='game'&&V.cur)$('#live').textContent=V.phase==='reveal'?'Answer: '+V.cur.card.a:V.cur.q||V.cur.cat}
   document.body.classList.toggle('tv',TV&&U.view==='game');document.body.classList.toggle('withtv',!TV&&U.view==='game'&&!!V?.tv);
-  const g=U.view==='game'||U.view==='drill';$('#voice').hidden=!g||!canTalk();$('#voice').setAttribute('aria-pressed',voiceOn());$('#navquit').hidden=!g;$('#navplay').hidden=$('#navstudy').hidden=$('#navscores').hidden=g;
+  const g=U.view==='game'||U.view==='drill';$('#logo').disabled=g;$('#voice').hidden=!g||!canTalk();$('#voice').setAttribute('aria-pressed',voiceOn());$('#navquit').hidden=!g;$('#navplay').hidden=$('#navstudy').hidden=$('#navscores').hidden=g;
   $('#navplay').toggleAttribute('aria-current',false);for(const [i,v] of [['#navplay',!['study','scores'].includes(U.view)],['#navstudy',U.view==='study'],['#navscores',U.view==='scores']])v?$(i).setAttribute('aria-current','page'):$(i).removeAttribute('aria-current');
   $('#snd').setAttribute('aria-pressed',P.sound);
 }
