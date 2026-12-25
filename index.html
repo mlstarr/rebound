@@ -2544,7 +2544,7 @@ const NET={host:false,client:false,lost:false,peer:null,conns:new Map(),tvs:new 
   send(v){for(const c of this.conns.values())try{c.open&&c.send({t:'view',v})}catch{}},
   /* try several generations of a room at once and keep the newest one that answers */
   reach(gens,ms){return new Promise(ok=>{const p=new Peer(CONF()),open=[];let bad=0,soon=null,done=false;
-    const end=()=>{if(done)return;done=true;clearTimeout(t);clearTimeout(soon);const b=open.sort((a,b)=>b.gen-a.gen)[0];if(!b){p.destroy();return ok(null)}for(const o of open)if(o!==b)o.conn.close();ok({peer:p,...b})},t=setTimeout(end,ms);
+    const end=()=>{if(done)return;done=true;clearTimeout(t);clearTimeout(soon);const b=open.sort((a,b)=>b.gen-a.gen)[0];if(!b){if(this.why==='peer-unavailable'&&bad<gens.length)this.why='timeout';p.destroy();return ok(null)}for(const o of open)if(o!==b)o.conn.close();ok({peer:p,...b})},t=setTimeout(end,ms);
     p.on('error',e=>{this.why=e.type;if(e.type==='peer-unavailable'){if(++bad>=gens.length&&!open.length)end();else if(bad+open.length>=gens.length)end()}else if(!open.length)end()});
     p.on('open',()=>{for(const gen of gens){const conn=p.connect(this.id(this.code,gen),{reliable:true});conn.on('open',()=>{if(done)return conn.close();open.push({conn,gen});if(open.length+bad>=gens.length)end();else soon=soon||setTimeout(end,1200)})}})})},
   adopt(r){return new Promise((ok,no)=>{ // say hello and follow this host
@@ -2558,12 +2558,12 @@ const NET={host:false,client:false,lost:false,peer:null,conns:new Map(),tvs:new 
       if(m.t==='view'&&m.v&&Array.isArray(m.v.players)){if(m.v.ver!==VER)return fail('old');if(!live){live=true;clearTimeout(t);try{history.replaceState(null,'','#'+this.code)}catch{}this.wake();ok()}this.lost=false;onView(m.v)}});
     c.on('close',()=>{if(run===this.run&&this.client&&live)this.lose()});
     c.send({t:'hi',v:VER,pid:sget(KEY(this.code)),name:this.name,tv:TV})})},
-  async join(code,name,tv){await this.lib();this.leave();TV=!!tv;this.code=code;this.name=name;this.client=true;const r=await this.reach([0,1,2,3,4],15000);if(!r)throw new Error(this.why||'timeout');await this.adopt(r);this.watch()},
+  async join(code,name,tv){await this.lib();this.leave();TV=!!tv;this.code=code;this.name=name;this.client=true;this.why='';const r=await this.reach([0,1,2,3,4],20000);if(!r)throw new Error(this.why||'timeout');await this.adopt(r);this.watch()},
   watch(){clearInterval(this.eye);this.eye=setInterval(()=>{if(this.client&&!this.lost&&V&&Date.now()-this.last>QUIET())this.lose()},1000)},
   async lose(bye){if(!this.client||this.lost)return;if(V?.phase==='over')return this.linger();
     this.lost=true;render();const run=++this.run,t0=Date.now(),rank=(V?.heirs||[]).indexOf(me),bk=this.bk,g=this.gen;try{this.conn?.close()}catch{}
     for(let i=0;run===this.run&&Date.now()-t0<90000;i++){
-      if(!(bye&&i===0&&rank===0)){const r=await this.reach(bye?[g+1,g+2]:[g,g+1,g+2],i?6000:5000);if(run!==this.run){r?.peer.destroy();return}
+      if(!(bye&&i===0&&rank===0)){const r=await this.reach(bye?[g+1,g+2]:[g,g+1,g+2],i?11000:5000);if(run!==this.run){r?.peer.destroy();return}
         if(r){try{await this.adopt(r);this.watch();return}catch{if(!this.client)return;this.lost=true;return this.again(bye,t0)}}}
       if(bk&&(rank===0||(rank===1&&i>=1))&&await this.takeOver(bk,g+1,run))return;
       if(run!==this.run)return;await sleep(700)}
@@ -2587,7 +2587,7 @@ const NET={host:false,client:false,lost:false,peer:null,conns:new Map(),tvs:new 
 };
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(NET.client||NET.host)NET.wake();if(NET.host&&NET.had)NET.lookUp();if(NET.client&&!NET.lost&&V&&(!NET.conn?.open||Date.now()-NET.last>QUIET()))NET.lose()});
 addEventListener('pagehide',e=>{if(V?.phase==='reveal'){commit(V);stash()}if(e.persisted)return;if(NET.client)try{NET.conn.close()}catch{}if(NET.host)for(const c of NET.conns.values())try{c.send({t:'bye'})}catch{}});
-const netErr=e=>({'peer-unavailable':'No open room has that code. Check it with the host.',full:'That room is full. Twelve players is the limit.',old:'Your page and the host\'s page are different versions. Reload both, then try again.',load:"Couldn't load the connection library. Check your internet and try again."}[e.message]||"Couldn't connect. Some school and work networks block this, so try another network or cell data.");
+const netErr=e=>({'peer-unavailable':'No open room has that code. Check it with the host.',full:'That room is full. Twelve players is the limit.',old:'Your page and the host\'s page are different versions. Reload both, then try again.',load:"Couldn't load the connection library. Check your internet and try again."}[e.message]||"Couldn't connect to the room. Some school and work networks block this, so try another network or cell data.");
 
 /* ---------- input ---------- */
 function quit(){hush();if(V){commit(V);stash()}clearTimeout(timer);clearTimeout(bzT);if(U.view==='drill')closeDrill();NET.leave();G=null;V=null;U={view:'home'};render()}
