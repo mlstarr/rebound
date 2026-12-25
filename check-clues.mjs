@@ -39,10 +39,30 @@ function read(text, where) {
 }
 const bank = readFileSync('index.html', 'utf8').match(/<script type="text\/plain" id="bank">([\s\S]*?)<\/script>/);
 if (!bank) { console.error('No clue bank found in index.html'); process.exit(1); }
+/* special rounds: T statement, N closest number, L name three, F flag, E picture puzzle */
+const special = readFileSync('index.html', 'utf8').match(/<script type="text\/plain" id="special">([\s\S]*?)<\/script>/), kinds = {}, spIds = new Set();
+if (!special) errs.push('index.html: no special rounds block found');
+else special[1].split('\n').forEach((raw, i) => {
+  const l = raw.trim(), at = `special rounds line ${i + 1}`; if (!l) return;
+  const f = l.split(/ ~(?= )/).map(x => x.trim()), t = f[0], need = { T: 4, N: 5, L: 4, F: 4, E: 5 }[t];
+  if (!need) return errs.push(`${at}: must start with T, N, L, F or E: ${l}`);
+  kinds[t] = (kinds[t] || 0) + 1;
+  if (f.length !== need) return errs.push(`${at}: ${t} lines need ${need} parts, found ${f.length}: ${l}`);
+  if (f.some((x, j) => !x && !(t === 'N' && j === 3))) errs.push(`${at}: empty part: ${l}`);
+  if (/[<>]/.test(l)) errs.push(`${at}: stray < or >: ${l}`);
+  if (f.at(-1).length > 170 || (!'FE'.includes(t) && f[1].length > 170)) errs.push(`${at}: over 170 characters: ${l}`);
+  if (t === 'T' && !['True', 'False'].includes(f[2])) errs.push(`${at}: answer must be True or False: ${l}`);
+  if (t === 'N' && (f[2] === '' || !Number.isFinite(+f[2]))) errs.push(`${at}: answer must be a plain number, no commas: ${l}`);
+  if (t === 'L' && f[2].split(' / ').length < 3) errs.push(`${at}: needs at least three items split by " / ": ${l}`);
+  if (t === 'F' && !/^[vhnpdrtxs] /.test(f[2])) errs.push(`${at}: flag recipe looks wrong: ${l}`);
+  if (t === 'E' && !['Movie', 'Book', 'Saying', 'Song', 'Fairy tale', 'Book and movie'].includes(f[3])) errs.push(`${at}: unknown kind "${f[3]}"`);
+  const id = t + norm(t === 'F' ? f[1].split('; ')[0] : t === 'E' ? f[2].split('; ')[0] : f[1]); if (spIds.has(id)) errs.push(`${at}: repeated: ${l}`); spIds.add(id);
+});
 read(bank[1], 'index.html bank'); read(readFileSync('clues.txt', 'utf8'), 'clues.txt');
 for (const c of cats) if (c.n !== 5) errs.push(`${c.at}: "${c.name}" has ${c.n} answers, needs 5`);
 const count = Object.fromEntries(AREAS.map(a => [a, cats.filter(c => c.area === a).length]));
 if (process.argv.includes('--list')) { console.log('Quiz show categories:', cats.filter(c => !c.pub).map(c => c.name).join(', ')); console.log('Bar trivia categories:', cats.filter(c => c.pub).map(c => c.name).join(', ')); console.log('Answers:', [...answers.keys()].join(', ')); }
 warns.forEach(w => console.log('Check by eye:', w)); errs.forEach(e => console.log('Error:', e));
 console.log(`${cats.length} categories, ${answers.size} answers, ${facts.size} clues. By subject:`, count);
+console.log('Special round questions:', kinds);
 console.log(errs.length ? `${errs.length} errors to fix.` : 'All good.'); process.exit(errs.length ? 1 : 0);
