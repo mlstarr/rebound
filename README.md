@@ -5,7 +5,11 @@ A trivia practice game. Every clue you miss teaches the facts around its answer,
 Play: https://mlstarr.github.io/rebound/
 
 - Solo games and a daily ten
-- Buzzer board, trivia night or survivor (three strikes and you're out), on one device or in an online room
+- Buzzer board, trivia night, clue by clue (guess early for more points) or survivor (three strikes and you're out), on one device or in an online room
+- Sixty seconds: as many bar trivia questions as you can in a minute
+- Challenge links: send friends the same ten clues you just played
+- Practice by subject, and a note on what your wrong answer really was
+- Can be added to a phone's home screen, and works without a connection
 - Big screen: open the page on a TV or a laptop plugged into one, choose Big screen, and play from phones
 - Special rounds: true or false, closest number, name three, flags and picture puzzles
 - If the host's device locks or drops, another player's device takes over
@@ -22,6 +26,7 @@ Play: https://mlstarr.github.io/rebound/
 | `clues.txt` | Categories added since launch. The game reads it each time it opens |
 | `check-clues.mjs` | Checks `clues.txt` for format errors, duplicates and clues that give away the answer |
 | `checked.txt` | Which original categories have been checked against sources |
+| `sw.js`, `manifest.webmanifest`, `icon-*.png` | Let the game be installed and work offline. The network copy is always used first, so updates show right away |
 | `leaderboard.gs` | Google Apps Script for the shared leaderboard and clue reports. Setup steps are at the top of the file |
 
 ## Adding clues
@@ -32,7 +37,7 @@ Add categories to the bottom of `clues.txt` in the format described there, then 
 
 ## Shared leaderboard
 
-After `leaderboard.gs` changes, paste it into Apps Script again and use Deploy > Manage deployments > Edit > New version. Until then, survivor scores and clue reports wait on each player's device.
+After `leaderboard.gs` changes, paste it into Apps Script again and use Deploy > Manage deployments > Edit > New version. Until then, scores from newer modes and clue reports wait on each player's device.
 
 Shared scores go to a Google Sheet through the Apps Script web app set as `LEADERBOARD_URL`, near the top of `index.html`. To remove a score, delete its row in the Sheet's Scores tab.
 

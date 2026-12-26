@@ -14,7 +14,7 @@
  */
 const TAB = 'Scores';
 const HEAD = ['id', 'board', 'name', 'score', 'coryat', 'ms', 'saved'];
-const MAX = { quick: 60000, full: 150000, match: 600000, surv: 2000 };
+const MAX = { quick: 60000, full: 150000, match: 600000, surv: 2000, slow: 60, blitz: 60 };
 const SHOW = 25;
 const REPORTS = 'Reports';
 const REPORT_HEAD = ['when', 'answer', 'category', 'problem', 'they typed', 'details', 'clue', 'id'];
@@ -32,7 +32,7 @@ function doPost(e) {
   const board = String(d.board || ''), id = String(d.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 30), daily = board.indexOf('daily-') === 0;
   const name = cleanName(d.n), s = Math.round(Number(d.s)), c = Math.round(Number(d.c) || 0), ms = Math.round(Number(d.ms) || 0);
   if (!okBoard(board) || !id || !name || !isFinite(s)) return out({ ok: false, error: 'Bad score' });
-  if (daily ? s < 0 || s > 10 || ms < s * 400 || !freshDay(board) : Math.abs(s) > MAX[board] || Math.abs(c) > MAX[board]) return out({ ok: false, error: 'Bad score' });
+  if (daily ? s < 0 || s > 10 || ms < s * 400 || !freshDay(board) : Math.abs(s) > most(board) || Math.abs(c) > most(board)) return out({ ok: false, error: 'Bad score' });
 
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(15000)) return out({ ok: false, retry: true });
@@ -82,7 +82,8 @@ function top(board) {
     .filter(function (r) { const k = r.n.toLowerCase(); if (seen[k]) return false; return (seen[k] = true); })
     .slice(0, SHOW);
 }
-function okBoard(b) { return Object.prototype.hasOwnProperty.call(MAX, b) || /^daily-\d{4}-\d{2}-\d{2}$/.test(b); }
+function most(b) { return Object.prototype.hasOwnProperty.call(MAX, b) ? MAX[b] : 1000; } // boards for later modes work without a new version
+function okBoard(b) { return /^[a-z]{2,12}$/.test(b) || /^daily-\d{4}-\d{2}-\d{2}$/.test(b); }
 function freshDay(b) { return Math.abs(Date.now() - Date.parse(b.slice(6) + 'T12:00:00Z')) < 2 * 864e5; }
 function cleanName(v) { return String(v || '').replace(/[^\p{L}\p{N} ._'-]/gu, '').replace(/\s+/g, ' ').replace(/^[ ._'-]+/, '').trim().slice(0, 16); }
 function sheet() {

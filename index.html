@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#3d0e2a">
 <title>Rebound trivia</title>
-<meta name="claude:search" content="Rebound is a trivia practice game with a category board, wagers, a final clue and a buzzer. Every miss opens a short lesson on the answer and comes back later as a different clue. A daily set of ten clues, high score boards, streaks and badges track progress. Play solo, with friends sharing one device, or in an online room with the clues on a TV, as a buzzer board, a trivia night where everyone answers, or a three-strike survivor game. It looks like a burgundy game show set with a lime ball. Half its clues are quiz show style and half are bar trivia, including Disney and big franchises, with special rounds of flags, picture puzzles, true or false and closest number. Quiz show prep, pub quiz, spaced repetition, flashcards.">
+<meta name="claude:search" content="Rebound is a trivia practice game with a category board, wagers, a final clue and a buzzer. Every miss opens a short lesson on the answer and comes back later as a different clue. A daily set of ten clues, high score boards, streaks and badges track progress. Play solo, with friends sharing one device, or in an online room with the clues on a TV, as a buzzer board, a trivia night where everyone answers, or a three-strike survivor game, or clue by clue, where hints arrive one at a time. It looks like a burgundy game show set with a lime ball. Half its clues are quiz show style and half are bar trivia, including Disney and big franchises, with special rounds of flags, picture puzzles, true or false and closest number. Quiz show prep, pub quiz, spaced repetition, flashcards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Paytone+One&display=swap">
 <style>
@@ -93,8 +94,24 @@ details .lesson{margin:0 6px 6px;border-radius:12px}.list{display:grid;gap:8px}s
 .art{display:grid;place-items:center}.flag{width:min(100%,270px);height:auto;border-radius:6px;box-shadow:0 0 0 2px #33091f33}.emo{font-size:clamp(46px,15vw,76px);line-height:1.15;text-align:center;letter-spacing:.06em}
 .st{display:flex;gap:5px;padding:7px 0 4px}.st i{width:15px;height:15px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--soft)}.st .x{background:var(--pink);box-shadow:none}.scores .on .st i:not(.x){box-shadow:inset 0 0 0 2px #7c2a55}.scores .on .st .x{background:#b3245f}
 .lvl .big{font-size:clamp(52px,16vw,96px)}
-form:has(#play-buzz:checked) :is(.xt,.xs,.xts),form:has(#play-team:checked) :is(.xb,.xs),form:has(#play-surv:checked) :is(.xb,.xt),form:has(#solo-buzz:checked) .xs,form:has(#solo-surv:checked) .xb,form:has(#play-surv:checked) .xbt,form:has(#solo-surv:checked) .xbt,form:has(#sc-new:checked) .xj{display:none}
+form:has(:is(#play-buzz,#solo-buzz):checked) :is(.xt,.xs:not(.xb),.xc,.xts),form:has(#play-team:checked) :is(.xb:not(.xt),.xs,.xc),form:has(:is(#play-surv,#solo-surv):checked) :is(.xb:not(.xs),.xt,.xc,.xbt),form:has(:is(#play-slow,#solo-slow):checked) :is(.xb,.xt,.xs,.xts,.xbt),form:has(#sc-new:checked) .xj{display:none}
 .withtv .clue .q{font-size:18px}.withtv .clue{padding:16px;gap:10px}.withtv .buzz{min-height:34vh}
+/* home */
+.modes{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px}.modes button{padding:13px 15px;line-height:1.3}.modes button strong{font-size:18px;margin-bottom:3px}.modes button span{font-size:15px}.modes .wide{grid-column:1/-1}.lbl{font-size:20px;margin-top:24px}.lbl+.modes{margin-top:10px}
+@media(min-width:700px){.modes{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}}
+.hero.slim p{display:none}.hero.slim{display:grid;grid-template-columns:1fr minmax(0,1.25fr);align-items:end}.hero.slim h1{font-size:clamp(21px,5.6vw,38px)}.hero.slim div{padding:16px 0 16px 18px;align-self:center}@media(min-width:700px){.hero.slim{max-height:200px}}
+.clue .meta span:last-child{flex:none}@media(max-width:699px){.lbl+.modes>:last-child:nth-child(odd){grid-column:1/-1}}
+/* setup */
+.setup{max-width:640px;margin:auto;gap:22px}.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.act{position:sticky;bottom:0;background:linear-gradient(#3d0e2a00,var(--bg) 14px);padding:20px 0 calc(14px + env(safe-area-inset-bottom));z-index:2}
+.more>div{padding:6px 16px 18px}.more .pick span{background:var(--tile)}.more .pick input:checked+span{background:var(--card)}
+.in{padding:4px 14px 14px}.in .badges div{box-shadow:inset 0 0 0 2px var(--tile)}select{width:100%;min-height:50px;border:2px solid var(--tile);border-radius:14px;padding:10px 14px;background:var(--deep);font-size:17px}
+/* study */
+.subj button{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.2em;gap:10px;align-items:center;text-align:left;background:var(--panel);font-weight:400;padding:10px 14px}
+/* clue by clue */
+.hints{margin:0;padding:0;list-style:none;display:grid;gap:9px}.hints li{color:#6b3350;padding-left:14px;border-left:4px solid #e8bfb9;line-height:1.35}.hints .now{color:var(--dark);font-size:clamp(20px,5.1vw,29px);line-height:1.28;font-weight:600;border-color:#7c2a55;text-wrap:pretty}
+.tv .hints{gap:.55em}.tv .hints li{font-size:1.3em;padding-left:.7em;border-width:.25em}.tv .hints .now{font-size:2.1em;line-height:1.2}.tv .hints.long li{font-size:1.1em}.tv .hints.long .now{font-size:1.6em}.withtv .hints .now{font-size:18px}
+/* sixty seconds */
+.btop{display:grid;grid-template-columns:2.2em 1fr auto;gap:14px;align-items:center;margin-bottom:14px}.btop .num{font-size:30px;color:var(--ball)}.btop .bar{background:var(--deep)}.btop .bar i{background:var(--ball)}.choices .yes{background:var(--ball);color:var(--dark);opacity:1}.choices .no{background:none;box-shadow:inset 0 0 0 3px var(--pink);opacity:1}
 /* the big screen: everything scales with the window, nothing scrolls */
 body.tv{overflow:hidden}.tv main{max-width:none;padding:0 2.6vw 2.2vh;height:calc(100vh - 7vh);display:flex;flex-direction:column;gap:1.8vh;font-size:min(1.75vw,3.1vh);line-height:1.35}
 .tv header{max-width:none;padding-inline:2.6vw;min-height:0;height:7vh}.tv header button{min-height:0;padding:4px 10px}
@@ -1893,15 +1910,17 @@ function addLocal(k,e){const b=P.board[k]||(P.board[k]=[]);if(!b.some(x=>x.id===
 const localTop=k=>{const seen=new Set();return(P.board[k]||[]).filter(e=>{const n=e.n.toLowerCase();return!seen.has(n)&&seen.add(n)}).slice(0,25)};
 function streak(){const d=new Date(),has=new Set(P.days);let n=0;if(!has.has(dayKey(d)))d.setDate(d.getDate()-1);while(has.has(dayKey(d))){n++;d.setDate(d.getDate()-1)}return n}
 async function net(url,opt,ms=20000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const j=await(await fetch(url,{...opt,signal:c.signal})).json();if(!j||typeof j!=='object')throw 0;return j}finally{clearTimeout(t)}}
+/* how scores read for the modes that don't use dollars */
+const BM={surv:{u:' right',c:e=>'Level '+e.c,n:'Survivor'},slow:{u:' points',c:e=>e.c+' solved',n:'Clue by clue'},blitz:{u:' right',c:e=>'Best run '+e.c,n:'Sixty seconds'}};
 const cleanRows=(k,a)=>(Array.isArray(a)?a:[]).map(e=>({id:String(e.id),n:String(e.n).slice(0,16),s:+e.s||0,c:+e.c||0,ms:+e.ms||0,t:+e.t||0})).sort(cmp(k)).slice(0,25);
 async function loadShared(k,force){if(!URL_)return;const o=SHARED[k];if(o&&(o.busy||(!force&&Date.now()-o.t<30000)))return;SHARED[k]={...o,busy:true,err:false,t:Date.now()};
   try{const u=URL_+(URL_.includes('?')?'&':'?')+'board='+encodeURIComponent(k),j=await net(u,{},7000).catch(()=>net(u)); // Apps Script sometimes stalls once, then answers
-    if(!j.ok&&k==='surv'){SHARED[k]={off:true,t:Date.now()};return redrawBoard(k)}if(!j.ok)throw 0;SHARED[k]={rows:cleanRows(k,j.rows),t:Date.now()}}catch{SHARED[k]={...o,busy:false,err:true,t:Date.now()}}
+    if(!j.ok&&BM[k]){SHARED[k]={off:true,t:Date.now()};return redrawBoard(k)}if(!j.ok)throw 0;SHARED[k]={rows:cleanRows(k,j.rows),t:Date.now()}}catch{SHARED[k]={...o,busy:false,err:true,t:Date.now()}}
   redrawBoard(k)}
 let flushing=false,again=0;
 async function flush(){ // send saved scores; whatever fails stays queued for next time
   if(!URL_||flushing||!(P.outbox.length+P.reports.length))return;flushing=true;
-  for(const e of [...P.outbox]){try{const j=await net(URL_,{method:'POST',body:JSON.stringify(e)});if(!j.ok&&j.retry)break;if(!j.ok&&e.board==='surv')continue; /* an older script doesn't know this board yet: keep the score for later */P.outbox=P.outbox.filter(x=>x.id!==e.id);if(j.ok)SHARED[e.board]={rows:cleanRows(e.board,j.rows),t:Date.now()}}catch{break}}
+  for(const e of [...P.outbox]){try{const j=await net(URL_,{method:'POST',body:JSON.stringify(e)});if(!j.ok&&j.retry)break;if(!j.ok&&BM[e.board]&&!SHARED[e.board]?.rows)continue; /* an older script doesn't know this board yet: keep the score for later */P.outbox=P.outbox.filter(x=>x.id!==e.id);if(j.ok)SHARED[e.board]={rows:cleanRows(e.board,j.rows),t:Date.now()}}catch{break}}
   for(const e of [...P.reports]){try{const j=await net(URL_,{method:'POST',body:JSON.stringify(e)});if(!j.report)break;P.reports=P.reports.filter(x=>x.id!==e.id)}catch{break}} // stays queued until the script knows about reports
   flushing=false;if(P.outbox.length&&again<4)setTimeout(flush,8000*++again);else again=0;save();for(const k in SHARED)redrawBoard(k);const x=$('#sent');if(x)x.textContent=sentText(x.dataset.v)}
 function saveScore(k,e){addLocal(k,e);if(URL_&&!P.outbox.some(x=>x.id===e.id))P.outbox.push({board:k,id:e.id,n:e.n,s:e.s,c:e.c,ms:e.ms});save();flush()}
@@ -1909,10 +1928,10 @@ const mineIds=()=>new Set([...P.games.map(g=>g.id),...Object.values(P.daily).map
 const clock=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const place=(k,id)=>{const i=(URL_?SHARED[k]?.rows||[]:localTop(k)).findIndex(e=>e.id===id);return i<0?0:i+1};
 function sentText(v){const [k,id]=v.split(' ');const n=place(k,id);if(URL_&&P.outbox.some(x=>x.id===id))return flushing?'Sending your score.':'Saved here. It will be sent when the leaderboard can be reached.';return n?`Saved. You are number ${n}${URL_?' on the shared board':' on this device'}.`:'Saved. Your name already has a higher score, or this one is outside the top 25.'}
-const scoreRow=(k,e,i,ids)=>`<li ${ids.has(e.id)?'class="me"':''}><b class="num">${i+1}</b><span><b>${esc(e.n)}</b><small>${isDaily(k)?clock(e.ms):(k==='surv'?'Level '+e.c:'Coryat '+money(e.c))+', '+new Date(e.t).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</small></span><b class="num">${isDaily(k)?e.s+' of 10':k==='surv'?e.s+' right':money(e.s)}</b></li>`;
+const scoreRow=(k,e,i,ids)=>`<li ${ids.has(e.id)?'class="me"':''}><b class="num">${i+1}</b><span><b>${esc(e.n)}</b><small>${isDaily(k)?clock(e.ms):(BM[k]?BM[k].c(e):'Coryat '+money(e.c))+', '+new Date(e.t).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</small></span><b class="num">${isDaily(k)?e.s+' of 10':BM[k]?e.s+BM[k].u:money(e.s)}</b></li>`;
 function boardHTML(k,limit=25){const o=SHARED[k],off=o?.off,all=URL_&&U.where!=='here'&&!off,rows=(all?o?.rows||[]:localTop(k)).slice(0,limit),ids=mineIds();
   if(all&&!o?.rows)return o?.err?'<p class="note">Couldn\'t reach the shared leaderboard. <button class="small line" data-a="retry" data-v="'+k+'">Try again</button></p>':'<p class="soft">Loading scores.</p>';
-  return (off&&U.where!=='here'?'<p class="note">The shared survivor board isn\'t switched on yet. These are this device\'s scores.</p>':'')+(rows.length?`<ol class="hs">${rows.map((e,i)=>scoreRow(k,e,i,ids)).join('')}</ol>`:`<p class="soft">${isDaily(k)?'Nobody has posted a score today. Go first.':'No scores yet. Finish a clocked solo game with both styles and every subject to post one.'}</p>`)}
+  return (off&&U.where!=='here'?'<p class="note">This shared board isn\'t switched on yet. These are this device\'s scores.</p>':'')+(rows.length?`<ol class="hs">${rows.map((e,i)=>scoreRow(k,e,i,ids)).join('')}</ol>`:`<p class="soft">${isDaily(k)?'Nobody has posted a score today. Go first.':k==='blitz'?'No scores yet. Go first.':'No scores yet. Finish a clocked solo game with both styles and every subject to post one.'}</p>`)}
 function redrawBoard(k){const b=$('#hsboard');if(b&&b.dataset.k===k)b.innerHTML=boardHTML(k,+b.dataset.n||25)}
 const nameForm=(k,id)=>P.board[k]?.some(e=>e.id===id)?`<p class="say" id="sent" role="status" data-v="${k} ${id}">${esc(sentText(k+' '+id))}</p>`:
   `<form class="note stack" data-f="hs" data-k="${k}"><label class="stack" style="gap:6px"><b>Name for the leaderboard</b><input id="hsn" maxlength="16" autocomplete="nickname" value="${esc(P.name)}" required></label>${URL_?'<p class="soft">Anyone with the link can see this name, so a nickname is fine.</p>':''}<button class="go">Save my score</button></form>`;
@@ -1920,7 +1939,7 @@ const BADGES=[
   ['first','Off the rim','Get a missed clue right the second time'],['lock','Locked in','Take one answer through every rebound'],['lock25','Twenty-five for good','Lock in 25 answers'],
   ['sweep','Swept it','Get all five clues in a category'],['nerve','Nerve','Bet everything on a wager clue and win'],['final','Last word','Get the final clue right'],
   ['back','Comeback','Finish above zero after falling below it'],['ten','Five figures','Reach a Coryat score of $10,000'],['perfect','Ten for ten','Get every clue in the daily'],
-  ['week','Full week','Play seven days in a row'],['month','Thirty straight','Play thirty days in a row'],['round','All-rounder','Reach 60% in eight subjects, 20 answers each'],['room','Room winner','Win an online game'],['outlast','Outlasted','Win a survivor game, or reach level 6 alone']];
+  ['week','Full week','Play seven days in a row'],['month','Thirty straight','Play thirty days in a row'],['round','All-rounder','Reach 60% in eight subjects, 20 answers each'],['room','Room winner','Win an online game'],['outlast','Outlasted','Win a survivor game, or reach level 6 alone'],['thin','Out of thin air','Get a clue by clue answer from the first hint'],['fast','Quick draw','Get 12 right in sixty seconds']];
 let fresh=[];
 function award(id){if(P.badges[id])return;P.badges[id]=Date.now();fresh.push(id);save()}
 function checkBadges(){const lk=inBook().filter(([,e])=>e.b>=5).length,n=streak();if(lk)award('lock');if(lk>=25)award('lock25');if(n>=7)award('week');if(n>=30)award('month');
@@ -2014,7 +2033,10 @@ const when=e=>{if(e.b>=5)return 'Locked in';const d=e.d-Date.now();if(d<=0)retur
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/[\u2018\u2019]/g,"'")
   .replace(/^\s*(what|who|where|when)(\s+(is|are|was|were)|'s|s)\s+/,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/^(the|a|an) /,'');
 const REJECT=new Set(['john quincy adams','samuel adams','franklin roosevelt','franklin d roosevelt','franklin pierce','mary shelley','andrew jackson','george eliot','audrey hepburn','sinclair lewis','austria','australia','manet','pantheon','athens','gambia','zambia','iran','iraq','niger','nigeria','peter the great','henry vii','henry vi','louis xvi','louis xv','brown bear','marcel','mercury poisoning','andrew johnson','albert','lord byron','magellan strait','calvin','hades','ares','sea lion','sea lions','mountain lion','henry ford','gerald ford','betty ford','tom ford','janet jackson','samuel l jackson','jesse jackson','maggie smith','bessie smith','adam smith','queen elizabeth','queen latifah','dairy queen','prince charles','prince harry','louis armstrong','lance armstrong','pierre curie','irene curie','freddie mercury','oliver wendell holmes','larry holmes','katie holmes','chris christie','kit carson','rachel carson','jonathan swift','smokey robinson','sugar ray robinson','carl lewis','jerry lewis','lewis hamilton','linda hamilton','tim cook','kristen bell','big apple','bumblebee','ziggy marley','peter jackson','bo jackson','reggie jackson','jesse james','brown widow','michael b jordan','roseanne cash','orca','killer whale']);
-let KNOWN=new Set();const relearn=()=>{KNOWN=new Set(Object.values(CARD).map(c=>norm(c.a)))};relearn();
+let KNOWN=new Set(),NAMES=new Map();const relearn=()=>{KNOWN=new Set(Object.values(CARD).map(c=>norm(c.a)));NAMES=new Map();for(const c of Object.values(CARD))for(const n of c.alt.map(norm))if(n.length>3&&!NAMES.has(n))NAMES.set(n,c);for(const c of Object.values(CARD))NAMES.set(norm(c.a),c)};relearn();
+/* If a wrong guess is itself an answer in the game, say what that one is. */
+const mixedUp=(text,c)=>{const x=NAMES.get(norm(text||''));return !x||!x.k.length||x.id===c.id||norm(x.a)===norm(c.a)||c.type?'':`<p class="note"><b>${esc(x.a)}</b> is a different answer. ${esc(x.k[0])}.</p>`};
+const exact=(text,c)=>[c.a,...c.alt].some(a=>norm(a)===norm(text));
 function lev(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const r=[i];for(let j=1;j<=b.length;j++)r[j]=Math.min(p[j]+1,r[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=r}return p[b.length]}
 const fold=s=>s.replace(/ph/g,'f').replace(/ck/g,'k').replace(/(.)\1/g,'$1'); // forgive doubled letters and ph/f
 function judge(text,c,q){
@@ -2041,18 +2063,18 @@ const SND={right:[[523,.12],[784,.22]],wrong:[[220,.16],[165,.26]],open:[[880,.0
    ================================================================== */
 let G=null, timer=null, bzT=null, TV=false, tvVoice=false;
 const pl=id=>G.players.find(p=>p.id===id), solo=()=>G.mode==='solo', active=()=>G.players.filter(p=>p.on);
-const PW=200, VER=2, MAXLV=8, STRIKES=3;
+const PW=200, VER=3, HINTS=5, MODES=['buzz','team','surv','slow'], MAXLV=8, STRIKES=3;
 function newGame(mode,players,set){
-  const play=mode==='solo'?(set.solo==='surv'?'surv':'buzz'):['team','surv'].includes(set.play)?set.play:'buzz';
+  const play=mode==='solo'?(['surv','slow'].includes(set.solo)?set.solo:'buzz'):MODES.includes(set.play)?set.play:'buzz';
   G={gid:Date.now().toString(36)+rnd(1e6),mode,phase:'lobby',players:players.map((p,i)=>({id:p.id||'p'+i,name:p.name,score:0,cor:0,st:0,out:0,on:p.on!==false})),ctrl:null,lead:null,round:1,play,rounds:1,ncat:6,read:+set.read||1,secs:+set.secs||45,tr:[],ri:0,qi:0,jokers:{},
     timer:+set.timer||0,areas:set.areas,style:set.style||'mix',lean:set.lean,len:set.len,special:set.special!==false,gentle:!!set.gentle,eased:false,set:{...set},custom:false,cats:[],used:[],lv:0,tb:null,tbn:0,win:null,uc:[],cur:null,queue:[],hist:[],n:0,dl:0,total:0};
   G.ctrl=G.lead=G.players[0]?.id||null; sizeUp();
 }
-function sizeUp(){const t=G.play==='team';G.rounds=G.play==='buzz'&&G.len==='match'?2:1;G.ncat=t?{quick:2,full:4,match:6}[G.len]||4:G.len==='quick'?3:6;G.nsp=t&&G.special?{quick:1,full:2,match:3}[G.len]||2:0;G.per={quick:3,full:4,match:6}[solo()?'full':G.len]||4}
+function sizeUp(){const t=G.play==='team';G.rounds=G.play==='buzz'&&G.len==='match'?2:1;G.ncat=t?{quick:2,full:4,match:6}[G.len]||4:G.len==='quick'?3:6;G.nsp=t&&G.special?{quick:1,full:2,match:3}[G.len]||2:0;G.per=(G.play==='slow'?{quick:5,full:8,match:12}:{quick:3,full:4,match:6})[solo()?'full':G.len]||4}
 const playable=()=>CATS.filter(c=>c.ids.length>=5&&(G.areas.length?G.areas.includes(c.area):c.own||!G.style||G.style==='mix'||c.style===G.style));
 const least=(ids,n)=>{P.fresh=P.fresh||{};const got=ids.map(id=>[(P.fresh[id]||0)+Math.random()*.9,id]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(x=>x[1]);for(const id of got)P.fresh[id]=(P.fresh[id]||0)+1;return got};
 function deal(){
-  G.set=G.set||{};if(G.play==='surv'){G.lv=0;return nextLevel()}
+  G.set=G.set||{};if(G.play==='surv'){G.lv=0;return nextLevel()}if(G.play==='slow'){G.qi=0;return nextSlow()}
   const pool=playable();
   let free=pool.filter(c=>!G.used.includes(c.name)); if(free.length<G.ncat) free=pool;
   const count={}, kinds={quiz:0,pub:0}, first=rnd(2)?'quiz':'pub', got=[], luck={}, floor={}; // luck: subjects with more categories don't turn up more often
@@ -2083,6 +2105,7 @@ function arm(){ // start whatever clock this phase needs
   if(G.phase==='lvl'){ms=G.lv===1?4500:3400;fn=ask}
   if(G.phase==='read'){ms=Math.round((1800+c.q.length*62)*G.read);if(voiceOn())ms=Math.max(ms,2500+c.q.length*78);fn=()=>enter('open')} // about 160 words a minute
   if(G.phase==='all'&&(G.mode==='online'||(solo()&&G.timer))){ms=(solo()?G.timer:G.secs)*1000*(G.play==='surv'?quicker():1)+c.q.length*(voiceOn()?75:50);fn=()=>settleFinal()}
+  if(G.phase==='slow'&&(G.mode==='online'||(solo()&&G.timer))){ms=(solo()?G.timer*450:11000)+c.h[c.step].length*(voiceOn()?85:60);fn=stepOn}
   if(G.phase==='open'){c.bz=[];ms=9000;fn=reveal}
   if(G.phase==='answer'){ms=solo()?(G.timer&&G.timer*1000+c.q.length*45)*(c.wager?1.5:1):(c.wager?40000:22000);fn=()=>answered(c.ans,'',true)}
   if(G.phase==='fans'){ms=solo()?G.timer*2000:G.mode==='online'?60000:0;fn=()=>settleFinal()}
@@ -2101,15 +2124,19 @@ function teamNext(){ // Trivia night: next question, next round, one round of re
 /* Survivor: the same question for everyone, harder at every level, three strikes and you're out. */
 const living=()=>G.players.filter(p=>!p.out);
 function nextLevel(){G.lv++;G.qi=0;enter('lvl')}
-function ask(){
-  const row=(G.gentle?[0,0,1,1,2,2,3,3]:[0,1,2,3,4,4,4,4])[Math.min(G.lv,8)-1],pool=playable(),kind=G.n%2?'pub':'quiz';
-  let cats=pool.filter(c=>c.style===kind);if(!cats.length)cats=pool;
+function pickCard(row){ // a fresh clue of this difficulty, from a subject that hasn't just come up
+  const pool=playable(),kind=G.n%2?'pub':'quiz';let cats=pool.filter(c=>c.style===kind);if(!cats.length)cats=pool;
   let areas=[...new Set(cats.map(c=>c.area))];const recent=G.hist.slice(-4).map(h=>card(h.id)?.area);if(areas.some(a=>!recent.includes(a)))areas=areas.filter(a=>!recent.includes(a));
   const area=areas[rnd(areas.length)],done=new Set(G.hist.map(h=>h.id)),spot=c=>c.ids[Math.min(c.ids.length-1,row)];
   let ids=cats.filter(c=>c.area===area).map(spot).filter(id=>!done.has(id));
   if(!ids.length)ids=pool.map(spot).filter(id=>!done.has(id));if(!ids.length)ids=pool.flatMap(c=>c.ids).filter(id=>!done.has(id));if(!ids.length)ids=pool.map(spot);
-  const c=card(least(ids,1)[0]);if(c.id.startsWith('own.'))G.custom=true;G.qi++;save();startClue('surv',c.id,c.q,1,{bets:{},texts:{}});enter('all');
-}
+  const c=card(least(ids,1)[0]);if(c.id.startsWith('own.'))G.custom=true;save();return c}
+function ask(){const c=pickCard((G.gentle?[0,0,1,1,2,2,3,3]:[0,1,2,3,4,4,4,4])[Math.min(G.lv,8)-1]);G.qi++;startClue('surv',c.id,c.q,1,{bets:{},texts:{}});enter('all')}
+/* Clue by clue: hints arrive one at a time, the fullest one last. One guess per hint, and sooner is worth more. */
+function nextSlow(){if(G.qi>=G.per)return enter('over');const c=pickCard(G.gentle?rnd(2):rnd(4)),h=[...[...c.k].reverse(),c.q].slice(-HINTS);G.qi++;startClue('slow',c.id,c.q,HINTS,{h,step:0,got:{},gs:{},bets:{},texts:{}});G.cur.opts=optsFor(c,h.join(' '));enter('slow')}
+function stepOn(){const c=G.cur;if(c.step>=c.h.length-1)return settleSlow();c.step++;enter('slow')}
+function slowCheck(){const c=G.cur,on=active();if(on.every(p=>p.id in c.got)||(G.mode==='local'&&Object.keys(c.got).length))settleSlow();else if(on.every(p=>p.id in c.got||c.gs[p.id]===c.step))stepOn()}
+function settleSlow(){const c=G.cur;for(const p of G.players){if(!p.on&&!(p.id in c.got))continue;const ok=p.id in c.got,d=ok?HINTS-c.got[p.id]:0;p.score+=d;if(ok)p.cor++;c.log.push({pid:p.id,text:c.texts[p.id]||'',ok,d,step:ok?c.got[p.id]:c.gs[p.id]??c.step,ch:!!c.ch?.[p.id]})}reveal()}
 function tiebreak(ids){G.tb=ids;G.tbn++;const x=card(least(SP.num,1)[0]);startClue('tb',x.id,x.q,1,{bets:{},texts:{}});enter('all')}
 function afterStrikes(){
   const was=living(),left=was.filter(p=>p.st<STRIKES);
@@ -2142,6 +2169,7 @@ function advance(){
   if(c.kind==='team') return teamNext();
   if(c.kind==='surv') return afterStrikes();
   if(c.kind==='tb') return afterTie(c);
+  if(c.kind==='slow') return nextSlow();
   enter('over');
 }
 function endRound(){
@@ -2181,15 +2209,18 @@ function act(pid,a){
     case 'buzz': if(G.phase!=='open'||!p||c.tried[pid]||c.bz.some(b=>b[0]===pid))return; c.bz.push([pid,Number(a.rt)>0?+a.rt:9e9]);
       if(c.bz.length===1){const n=c.n;const win=()=>{if(G?.cur?.n!==n||G.phase!=='open')return;c.ans=c.bz.sort((x,y)=>x[1]-y[1])[0][0];enter('answer');push()};if(G.mode==='online'){clearTimeout(timer);bzT=setTimeout(win,300)}else win()} return;
     case 'ans': { const x=String(a.x||''); if(a.ch)G.eased=true;
-      if(G.phase==='answer'&&pid===c.ans) answered(pid,x,false,a.ch);
+      if(G.phase==='slow'){if(!p||pid in c.got||c.gs[pid]===c.step)return;if(x){c.texts[pid]=x.slice(0,80);if(a.ch)(c.ch=c.ch||{})[pid]=1}if(x&&judge(x,card(c.id),c.h.slice(0,c.step+1).join(' ')))c.got[pid]=c.step;else c.gs[pid]=c.step;slowCheck()}
+      else if(G.phase==='answer'&&pid===c.ans) answered(pid,x,false,a.ch);
       else if((G.phase==='fans'||G.phase==='all')&&p&&!(pid in c.texts)&&(c.kind!=='tb'||G.tb.includes(pid))){c.texts[pid]=x.slice(0,c.type==='list'?200:80);if(a.ch)(c.ch=c.ch||{})[pid]=1;if(!waitOn(c.texts))settleFinal()} break }
+    case 'hint': if(host&&G.phase==='slow'&&G.mode!=='online')stepOn();else return; break;
     case 'pass': if(!['read','open'].includes(G.phase)||!p)return; if(G.mode==='local') active().forEach(x=>c.tried[x.id]=1); else c.tried[pid]=1;
       if(active().every(x=>c.tried[x.id])) reveal(); break;
     case 'ready': if(G.phase!=='read'||!p)return; c.rdy=c.rdy||{}; if(G.mode==='local')active().forEach(x=>c.rdy[x.id]=1);else c.rdy[pid]=1;
       if(active().every(x=>c.rdy[x.id]||c.tried[x.id]))enter('open'); break;
     case 'joker': if(G.phase!=='rintro'||!p||pid in G.jokers)return; G.jokers[pid]=G.ri; break;
-    case 'play': if(!host||G.phase!=='lobby')return; G.play=['team','surv'].includes(a.v)?a.v:'buzz'; G.set.play=P.setup.play=G.play; save(); sizeUp(); break;
+    case 'play': if(!host||G.phase!=='lobby')return; G.play=MODES.includes(a.v)?a.v:'buzz'; G.set.play=P.setup.play=G.play; save(); sizeUp(); break;
     case 'flip': { if(G.phase!=='reveal'||!host||['tf','num','list'].includes(c.type))return; const l=c.log[a.i];if(!l)return; const q=pl(l.pid),stake=c.kind==='team'?worth(l.pid):c.kind==='final'?c.bets[l.pid]||0:c.wager?c.bet:c.val; if(!q)return;
+      if(c.kind==='slow'){l.ok=!l.ok;q.score-=l.d;l.d=l.ok?HINTS-l.step:0;q.score+=l.d;q.cor+=l.ok?1:-1;break}
       if(c.kind==='surv'){l.ok=!l.ok;if(!l.out){q.st+=l.ok?-1:1;q.score+=l.ok?1:-1}break}
       q.score-=l.d;bump(q,c,l.ok,l.skip,-1);l.ok=!l.ok;l.skip=false;l.d=l.ok?stake:c.kind==='rebound'||c.kind==='team'?0:-stake;q.score+=l.d;bump(q,c,l.ok,false,1);if(l.ok&&c.kind!=='final'&&c.kind!=='team')G.ctrl=l.pid;break }
     case 'adj': { if(G.phase!=='reveal'||!host||c.type!=='list')return; const l=c.log[a.i],q=l&&pl(l.pid);if(!q)return; const n=Math.min(3,Math.max(0,l.n+(a.v>0?1:-1))),d=n*worth(l.pid)/2;q.score+=d-l.d;Object.assign(l,{n,d,ok:n===3});break }
@@ -2209,16 +2240,17 @@ function unstick(gone){const k=G.cur;
   if(G.phase==='answer'&&!pl(k.ans)?.on){if(gone)answered(k.ans,'',true);else reveal()}
   else if(G.phase==='wager'&&!pl(k.ans)?.on){if(gone){k.bet=5;answered(k.ans,'',true)}else reveal()}
   else if(G.phase==='open'&&active().every(x=>k.tried[x.id]))reveal();
+  else if(G.phase==='slow')slowCheck();
   else if(G.phase==='fwager'&&!waitOn(k.bets))enter('fans');
   else if((G.phase==='fans'||G.phase==='all')&&expected().length&&!waitOn(k.texts))settleFinal();
   else if(G.phase==='read'&&active().every(x=>k.rdy?.[x.id]||k.tried[x.id]))enter('open')}
 function pub(){
-  const c=G.cur,show=G.phase==='reveal',hide=['picked','wager','fwager'].includes(G.phase),k=c&&card(c.id),R=G.tr[G.ri];
+  const c=G.cur,show=G.phase==='reveal',hide=['picked','wager','fwager','slow'].includes(G.phase),k=c&&card(c.id),R=G.tr[G.ri];
   return{ver:VER,gid:G.gid,mode:G.mode,phase:G.phase,host:G.lead,players:G.players.map(({id,name,score,cor,on,st,out})=>({id,name,score,cor,on,st,out})),ctrl:G.ctrl,round:G.round,rounds:G.rounds,timer:G.timer,len:G.len,
     ranked:solo()&&G.timer>0&&!G.areas.length&&(G.style||'mix')==='mix'&&!G.custom&&!G.gentle&&!G.eased,tv:G.mode==='online'&&(TV||NET.tvs.size>0),heirs:G.mode==='online'?NET.heirs():[],hold:!!G.hold,moved:G.moved||'',
     cats:G.cats.map(x=>({name:x.name,vals:x.used.map((u,i)=>u?0:PW*(i+1)*G.round)})),left:G.dl?Math.max(0,G.dl-Date.now()):0,total:G.total,nq:G.queue.length,play:G.play,read:G.read,tr:R?{i:G.ri,of:G.tr.length,name:R.name,q:G.qi,n:R.items.length,reb:R.reb||0,sp:R.sp||''}:null,jokers:G.jokers,ncat:G.ncat,nsp:G.nsp||0,room:G.room||'',
     lv:G.lv,qi:G.qi,per:G.per,tb:G.tb,win:G.win,gentle:G.gentle,
-    cur:c&&{n:c.n,kind:c.kind,type:c.type||'',cat:k.cat,q:hide?'':c.q,art:hide?'':k.art||'',opts:hide?null:c.opts||null,val:c.val,wager:!!c.wager,bet:hide?0:c.bet||0,ans:c.ans,tried:Object.keys(c.tried),rdy:Object.keys(c.rdy||{}),c:c.c,r:c.r,in:Object.keys(G.phase==='fwager'?c.bets||{}:c.texts||{}),need:['fwager','fans','all'].includes(G.phase)?expected().map(p=>p.id):[],
+    cur:c&&{n:c.n,kind:c.kind,type:c.type||'',cat:k.cat,q:hide?'':c.q,art:hide?'':k.art||'',h:c.h&&(show?c.h:c.h.slice(0,c.step+1)),hn:c.h?.length||0,step:c.step||0,got:Object.keys(c.got||{}),miss:Object.keys(c.gs||{}).filter(i=>c.gs[i]===c.step&&!(i in c.got)),opts:hide&&G.phase!=='slow'?null:c.opts||null,val:c.val,wager:!!c.wager,bet:hide?0:c.bet||0,ans:c.ans,tried:Object.keys(c.tried),rdy:Object.keys(c.rdy||{}),c:c.c,r:c.r,in:Object.keys(G.phase==='fwager'?c.bets||{}:c.texts||{}),need:['fwager','fans','all'].includes(G.phase)?expected().map(p=>p.id):[],
       log:c.log.map(l=>({...l})),card:show?k:null}};
 }
 function push(){
@@ -2233,7 +2265,7 @@ function commit(v){ // file the outcome once the reveal is over, after any corre
   const c=v?.cur;if(v?.phase!=='reveal'||!c?.card)return;const key=v.gid+c.n;if(done===key)return;done=key;
   const l=c.log.filter(x=>x.pid===mine()).pop(),miss=l?!l.ok:v.mode==='solo'||added[key];
   if((l||miss)&&studied(c.card)){record(c.card,!miss,c.q);sess.push({id:c.card.id,ok:!miss,kind:c.kind,cat:c.card.cat})}
-  if(l?.ok&&c.kind==='final')award('final');
+  if(l?.ok&&c.kind==='final')award('final');if(l?.ok&&c.kind==='slow'&&!l.step&&!l.ch)award('thin');
   if(l?.ok&&c.wager&&c.bet>=1000){const p=v.players.find(x=>x.id===mine());if(p&&p.score===2*c.bet)award('nerve')}
 }
 function onView(v){
@@ -2243,15 +2275,16 @@ function onView(v){
   low=Math.min(low,v.players.find(p=>p.id===mine())?.score||0);
   if(v.phase==='over') finish(v);
   const was=o?.gid===v.gid?o.phase:'';
-  if(v.phase!==was){ if(v.phase==='open'){openedAt=performance.now();tone(...SND.open)} if(v.phase==='wager')tone(...SND.wager);if(['picked','rintro','lvl'].includes(v.phase))tone([440,.09],[587,.14]); if(v.phase==='answer'&&was==='open')tone(...SND.buzz);
+  if(v.phase!==was){ if(v.phase==='open'){openedAt=performance.now();tone(...SND.open)} if(v.phase==='wager')tone(...SND.wager);if(['picked','rintro','lvl','slow'].includes(v.phase))tone([440,.09],[587,.14]); if(v.phase==='answer'&&was==='open')tone(...SND.buzz);
     if(v.phase==='open'&&v.cur.log.length&&was==='answer')tone(...SND.wrong);
     if(v.phase==='reveal'){const l=TV?v.cur.log.find(x=>x.ok):v.play!=='buzz'?v.cur.log.find(x=>x.pid===mine()):v.cur.log.at(-1);tone(...(l?.ok?SND.right:SND.wrong))} }
+  if(v.phase==='slow'&&was==='slow'&&v.cur.step!==o.cur?.step)tone([494,.07]);
   narrate(v,o);render();
 }
 const send=(a,pid)=>{ if(NET.client) NET.toHost(a); else act(pid||(V?.mode==='online'?me:V.players[0].id),a) };
 
 /* ---------- views ---------- */
-const pt=n=>V?.play==='team'?n.toLocaleString('en-US'):money(n);
+const pt=n=>V?.play==='team'||V?.play==='slow'?n.toLocaleString('en-US'):money(n);
 const timebar=()=>V.left?'<div class="bar"><i id="time"></i></div>':'';
 const lesson=(c,q)=>`<article class="lesson"><p class="meta">${esc(c.cat)}</p>${!q&&artOf(c)?`<div class="art">${artOf(c)}</div>`:''}<h2>${esc(c.a)}</h2><ul>${(q&&q!==c.q||!q||!c.k.length?[c.q,...c.k]:c.k).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${c.h?`<p class="hook">${esc(c.h)}</p>`:''}</article>`;
 /* report a clue: goes to the Reports tab of the leaderboard's Sheet */
@@ -2262,7 +2295,7 @@ const report=(c,q='',said='')=>!URL_||c.area==='My clues'?'':rep.sent[c.id]?'<p 
 const scores=()=>`<div class="scores">${V.players.map(p=>`<div class="${p.id===(V.cur?.ans||(V.phase==='board'?V.ctrl:''))?'on':''} ${p.on&&!p.out?'':'off'}"><span>${esc(p.name)}${p.out?' (out)':p.on?'':' (away)'}</span>${V.play==='surv'?pipsOf(p):`<b class="num">${pt(p.score)}</b>`}</div>`).join('')}</div>`;
 const standings=()=>`<div class="log">${[...V.players].sort((a,b)=>b.score-a.score).map(p=>`<div><b>${esc(p.name)}</b><span>${V.jokers[p.id]===V.tr?.i&&V.phase==='rintro'?'<span class="good">Double points</span> ':''}<b class="num">${pt(p.score)}</b></span></div>`).join('')}</div>`;
 const nameOf=id=>esc(V.players.find(p=>p.id===id)?.name||'Someone');
-const clueCard=(q,extra='')=>{const c=V.cur;return`<div class="clue"><div class="meta"><span>${esc(c.cat)}</span><span>${c.kind==='surv'?`Level ${V.lv}, ${V.qi} of ${V.per}`:c.kind==='tb'?'Tiebreaker':c.kind==='team'?`Question ${V.tr.q} of ${V.tr.n}`:c.kind==='final'?(V.play==='team'?'Final question':'Final clue'):c.kind==='rebound'?'Rebound, '+money(c.val):c.wager?'Wager'+(c.bet?', '+pt(c.bet):''):money(c.val)}</span></div>${q&&c.art?`<div class="art">${artOf(c)}</div>`:''}${q?`<p class="q">${esc(q)}</p>`:''}${extra}${timebar()}</div>`};
+const clueCard=(q,extra='')=>{const c=V.cur;return`<div class="clue"><div class="meta"><span>${esc(c.cat)}</span><span>${c.kind==='slow'?`${V.qi} of ${V.per}`:c.kind==='surv'?`Level ${V.lv}, ${V.qi} of ${V.per}`:c.kind==='tb'?'Tiebreaker':c.kind==='team'?`Question ${V.tr.q} of ${V.tr.n}`:c.kind==='final'?(V.play==='team'?'Final question':'Final clue'):c.kind==='rebound'?'Rebound, '+money(c.val):c.wager?'Wager'+(c.bet?', '+pt(c.bet):''):money(c.val)}</span></div>${q&&c.art?`<div class="art">${artOf(c)}</div>`:''}${q?`<p class="q">${esc(q)}</p>`:''}${extra}${timebar()}</div>`};
 const pick=(name,type,opts,val)=>`<div class="pick">${opts.map(([v,l])=>`<label><input type="${type}" name="${name}" id="${name}-${slug(v)||'x'}" value="${esc(v)}" ${[].concat(val).includes(v)?'checked':''}><span>${esc(l)}</span></label>`).join('')}</div>`;
 
 const newCats=()=>{const c=CATS.slice(BUILTIN,BASE).filter(c=>Date.now()-Date.parse(c.added+'T00:00:00')<8*DAY);return c.length?`<b style="color:var(--ink)">New this week:</b> ${c.map(x=>esc(x.name)).join(', ')}.<br>`:''};
@@ -2273,12 +2306,13 @@ const voiceOn=()=>canTalk()&&(TV?tvVoice:!!P.voice);
 function speak(t,add){if(!voiceOn()||!t)return;try{if(!add)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=1;speechSynthesis.speak(u)}catch{}}
 const hush=()=>{try{canTalk()&&speechSynthesis.cancel()}catch{}};
 function narrate(v,o){ // read the game aloud on a device that has the voice turned on
-  if(!voiceOn())return;const c=v.cur,was=o?.gid===v.gid?o.phase:'',fresh=c&&c.n!==o?.cur?.n;if(v.phase===was&&!fresh)return;const nm=id=>v.players.find(p=>p.id===id)?.name||'';
+  if(!voiceOn())return;const c=v.cur,was=o?.gid===v.gid?o.phase:'',fresh=c&&(c.n!==o?.cur?.n||c.step!==o?.cur?.step);if(v.phase===was&&!fresh)return;const nm=id=>v.players.find(p=>p.id===id)?.name||'';
   if(v.hold)return;
   if(v.phase==='picked')return speak(`${c.kind==='rebound'?'Rebound':nm(v.ctrl)+' picks'} ${c.cat}, for ${c.val}.`);
   if(v.phase==='lvl')return speak(`Level ${v.lv}. ${lvlLine(v)}`);
   if(v.phase==='rintro')return speak(`${v.tr.reb?'':`Round ${v.tr.i+1}. `}${v.tr.name}. ${v.tr.sp?SPRULE[v.tr.sp]:''}`);
   if(v.phase==='read'||v.phase==='all'||v.phase==='fans'||(v.phase==='answer'&&(v.mode==='solo'||c.wager)))return speak((c.type==='tf'?'True or false? ':'')+c.q,was==='picked');
+  if(v.phase==='slow')return speak((c.step?'':c.cat+'. ')+c.h[c.step]);
   if(v.phase==='answer')return speak(nm(c.ans)+'?');
   if(v.phase==='reveal')return speak((c.type==='num'?'The answer is ':c.type==='tf'?'That is ':c.type==='list'?'You could have said ':'')+c.card.a+'.'+(c.type==='tf'||c.type==='num'?' '+c.card.k[0]+'.':''));
   if(v.phase==='wager')return speak('Wager clue! The category is '+c.cat+'.');if(v.phase==='fwager')return speak('Final '+(v.play==='team'?'question':'clue')+'. The category is '+c.cat+'.');
@@ -2287,10 +2321,12 @@ function narrate(v,o){ // read the game aloud on a device that has the voice tur
 const roomURL=code=>location.href.split('#')[0]+'#'+code;
 /* survivor ranks by who lasted longest, everything else by score */
 const ranked=v=>[...v.players].sort((a,b)=>v.play==='surv'?(v.win?.includes(b.id)?1:0)-(v.win?.includes(a.id)?1:0)||(b.out||1e9)-(a.out||1e9)||b.score-a.score:b.score-a.score);
-const winLine=(v,r=ranked(v))=>v.play==='surv'?(v.mode==='solo'?`You lasted ${plural(v.cur?.n||r[0].score+r[0].st,'question')}`:v.win?.length>1?r.filter(p=>v.win.includes(p.id)).map(p=>esc(p.name)).join(' and ')+' share it':esc(r[0]?.name)+' is the last one standing'):v.mode==='solo'?`You finished with ${money(r[0].score)}`:r[1]&&r[0].score===r[1].score?'A tie at the top':esc(r[0]?.name)+' wins with '+pt(r[0]?.score||0)+(v.play==='team'?' points':'');
+const winLine=(v,r=ranked(v))=>v.play==='surv'?(v.mode==='solo'?`You lasted ${plural(v.cur?.n||r[0].score+r[0].st,'question')}`:v.win?.length>1?r.filter(p=>v.win.includes(p.id)).map(p=>esc(p.name)).join(' and ')+' share it':esc(r[0]?.name)+' is the last one standing'):v.play==='slow'&&v.mode==='solo'?`You scored ${r[0].score} of ${v.per*HINTS}`:v.mode==='solo'?`You finished with ${money(r[0].score)}`:r[1]&&r[0].score===r[1].score?'A tie at the top':esc(r[0]?.name)+' wins with '+pt(r[0]?.score||0)+(v.play==='team'||v.play==='slow'?' points':'');
 const lvlLine=v=>['Easy ones to start.','A little harder.','The middle of the pack.','These are tough now.','The hardest clues we have.','Still the hardest, with less time.','Even less time.','Half the time. Hang on.'][Math.min(v.lv,8)-1];
-const gameLine=v=>v.play==='surv'?`Survivor: ${v.per} questions at each level, and every level is harder. Three strikes and you're out. The last one standing wins.`:v.play==='team'?`Trivia night: ${v.ncat} rounds of five${v.nsp?` and ${plural(v.nsp,'special round')}`:''}. Everyone answers every question.`:`Buzzer board: ${v.ncat} categories. Fastest buzzer answers.`;
+const slowLine=n=>`Clue by clue: ${n} answers. Hints come one at a time, and the sooner you get it, the more it's worth.`;
+const gameLine=v=>v.play==='slow'?slowLine(v.per):v.play==='surv'?`Survivor: ${v.per} questions at each level, and every level is harder. Three strikes and you're out. The last one standing wins.`:v.play==='team'?`Trivia night: ${v.ncat} rounds of five${v.nsp?` and ${plural(v.nsp,'special round')}`:''}. Everyone answers every question.`:`Buzzer board: ${v.ncat} categories. Fastest buzzer answers.`;
 const roundLine=t=>t.sp?SPRULE[t.sp]:`${t.reb?'Questions nobody got, asked a new way. ':''}Everyone answers. ${PTS} points each, and a wrong guess costs nothing.`;
+const hintList=c=>`<ol class="hints ${c.h.join('').length>260?'long':''}">${c.h.map((x,i)=>`<li ${i===c.h.length-1?'class="now"':''}>${esc(x)}</li>`).join('')}</ol>`;
 const pipsOf=p=>`<span class="st" role="img" aria-label="${p.out||p.st>=STRIKES?'Out':plural(p.st,'strike')}">${[0,1,2].map(i=>`<i class="${i<p.st?'x':''}"></i>`).join('')}</span>`;
 const boardLit=(v,c)=>`<div class="board dim" style="--n:${v.cats.length}" aria-hidden="true">${v.cats.map((x,i)=>`<div class="cat"><h3>${esc(x.name)}</h3>${x.vals.map((n,j)=>i===c.c&&j===c.r?`<button disabled class="lit">$${c.val}</button>`:`<button disabled ${n?'':'class="used"'}>${n?'$'+n:''}</button>`).join('')}</div>`).join('')}</div>`;
 const easyBox=()=>`<div class="pick"><label><input type="checkbox" id="easy" name="easy" ${P.easy?'checked':''}><span>Let me pick from four answers</span></label></div>`;
@@ -2305,13 +2341,14 @@ function qrFor(url){if(QR[url]!==undefined)return QR[url];QR[url]='';const draw=
   if(self.qrcode)setTimeout(draw);else{const s=document.createElement('script');s.src=self.REBOUND_QR||'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';s.onload=draw;document.head.append(s)}return''}
 function tvView(v){
   const c=v.cur,surv=v.play==='surv',lead=nameOf(v.host),r=ranked(v),val=p=>surv?pipsOf(p):`<b class="num">${pt(p.score)}</b>`;
-  const strip=`<div class="tvs">${v.players.map(p=>`<div class="${p.id===(c?.ans||(v.phase==='board'||v.phase==='picked'?v.ctrl:''))?'on':''} ${!p.on||p.out?'off':''} ${c?.in?.includes(p.id)&&['all','fans','fwager'].includes(v.phase)?'in':''}"><span>${esc(p.name)}</span>${val(p)}</div>`).join('')}</div>`;
+  const strip=`<div class="tvs">${v.players.map(p=>`<div class="${p.id===(c?.ans||(v.phase==='board'||v.phase==='picked'?v.ctrl:''))?'on':''} ${!p.on||p.out?'off':''} ${(v.phase==='slow'?c.got:['all','fans','fwager'].includes(v.phase)?c.in:[]).includes(p.id)?'in':''}"><span>${esc(p.name)}</span>${val(p)}</div>`).join('')}</div>`;
   const shell=(body,say='',btn='')=>`<div class="tvm">${body}</div><div class="tvf"><p>${v.moved?`The room moved to ${v.moved==='the big screen'?'this screen':esc(v.moved)+"'s device"}. `:''}${say}</p>${btn&&NET.host?`<button class="small line" data-a="act" data-v='{"t":"${btn}"}'>${btn==='start'?'Start':'Next'}</button>`:''}</div>${strip}`;
-  const meta=(a,b)=>`<div class="meta"><span>${a}</span><span>${b}</span></div>`, tag=c&&(c.kind==='surv'?`Level ${v.lv}, question ${v.qi} of ${v.per}`:c.kind==='tb'?'Tiebreaker: closest guess wins':c.kind==='team'?`Question ${v.tr.q} of ${v.tr.n}`:c.kind==='final'?(v.play==='team'?'Final question':'Final clue'):c.wager?'Wager'+(c.bet?', '+pt(c.bet):''):money(c.val));
+  const meta=(a,b)=>`<div class="meta"><span>${a}</span><span>${b}</span></div>`, tag=c&&(c.kind==='slow'?`${v.qi} of ${v.per}, worth ${HINTS-c.step}`:c.kind==='surv'?`Level ${v.lv}, question ${v.qi} of ${v.per}`:c.kind==='tb'?'Tiebreaker: closest guess wins':c.kind==='team'?`Question ${v.tr.q} of ${v.tr.n}`:c.kind==='final'?(v.play==='team'?'Final question':'Final clue'):c.wager?'Wager'+(c.bet?', '+pt(c.bet):''):money(c.val));
   const clue=()=>`<div class="clue ${c.art?'withart':''}">${meta(esc(c.cat),tag)}${c.art?`<div class="art">${artOf(c)}</div>`:''}<p class="q ${c.q.length>150?'long':''}">${c.type==='tf'?'True or false? ':''}${esc(c.q)}</p>${timebar()}</div>`;
   if(v.phase==='lobby'){const url=roomURL(v.room);return`<div class="tvl"><div><h2>Join on your phone</h2><p class="code">${esc(v.room)}</p><p>Scan the square, or go to<br><b>${esc(url.replace(/^https?:\/\//,'').replace(/#.*/,''))}</b><br>and enter the code.</p></div>${qrFor(url)||'<div></div>'}</div><div class="tvf"><p>${v.players.length?`${lead} is the host and starts the game. ${gameLine(v)}`:'The first person to join is the host.'}</p>${NET.host&&v.players.length>1?`<button class="small line" data-a="act" data-v='{"t":"start"}'>Start</button>`:''}</div><div class="tvs">${v.players.map(p=>`<div><span>${esc(p.name)}</span></div>`).join('')}</div>`}
   if(v.phase==='board')return shell(`<div class="board" style="--n:${v.cats.length}">${v.cats.map(x=>`<div class="cat"><h3>${esc(x.name)}</h3>${x.vals.map(n=>`<button disabled ${n?'':'class="used"'}>${n?'$'+n:''}</button>`).join('')}</div>`).join('')}</div>`,`${nameOf(v.ctrl)} picks`);
   if(v.phase==='picked')return shell(c.kind==='board'?boardLit(v,c):`<div class="clue">${meta('Next rebound',money(c.val))}<h2>${esc(c.cat)}</h2></div>`,c.kind==='board'?`${nameOf(v.ctrl)} picked ${esc(c.cat)} for ${money(c.val)}`:'');
+  if(v.phase==='slow')return shell(`<div class="clue">${meta(esc(c.cat),tag)}${hintList(c)}${timebar()}</div>`,c.got.length?`${c.got.map(nameOf).join(', ')} got it`:'One guess per hint, on your phone');
   if(v.phase==='lvl')return shell(`<div class="clue">${meta('Survivor',plural(v.players.filter(p=>!p.out).length,'player')+' left')}<h2 class="huge">Level ${v.lv}</h2><p class="q">${lvlLine(v)}</p></div>`);
   if(v.phase==='rintro')return shell(`<div class="clue">${meta(v.tr.reb?'One more chance':`Round ${v.tr.i+1} of ${v.tr.of}`,v.tr.sp?'Special round':plural(v.tr.n,'question'))}<h2 class="huge">${esc(v.tr.name)}</h2><p class="q">${roundLine(v.tr)}</p></div>`,`Tap your phone to double this round. ${lead} starts it.`,'next');
   if(v.phase==='rebintro')return shell(`<div class="clue"><h2 class="huge">Rebound round</h2><p class="q">Clues nobody got come back with a new angle, for half value.</p></div>`,`${lead} starts it.`,'next');
@@ -2327,35 +2364,47 @@ const heroArt=()=>`<svg viewBox="0 0 640 230" aria-hidden="true"><rect y="190" w
 <g class="ballg"><circle cx="518" cy="50" r="33" fill="#d9f24b"/><path d="M518 83a33 33 0 0 0 31-44c-3 22-20 35-45 40a33 33 0 0 0 14 4z" fill="#a9c22a"/><path d="M493 29c15 11 15 31 0 43M543 29c-15 11-15 31 0 43" fill="none" stroke="#fff" stroke-width="4"/></g></svg>`;
 const VIEW={
 home(){
-  const d=due().length,sv=read('rebound.game'),dy=P.daily[today()],dd=dy?.g.length===10,n=streak(),lead=sv?'':!dd?'daily':d?'drill':'solo',go=k=>k===lead?'class="go"':'';
-  return`<div class="hero"><div><h1>Miss it once. Get it next time.</h1><p>Every clue you miss teaches you the facts around its answer, then bounces back as a different clue.</p></div>
+  const d=due().length,sv=read('rebound.game'),dy=P.daily[today()],dd=dy?.g.length===10,n=streak(),lead=sv?'':!dd?'daily':d?'drill':'',go=k=>k===lead?'class="go"':'',bz=Math.max(0,...P.games.filter(g=>g.b==='blitz').map(g=>g.s)),kind={surv:'survivor, level '+sv?.lv,slow:'clue by clue'}[sv?.play],t=(a,v,h,s,x='')=>`<button ${x} data-a="${a}" data-v="${v}"><strong>${h}</strong><span>${s}</span></button>`;
+  return`<div class="hero ${P.games.length+P.days.length?'slim':''}"><div><h1>Miss it once. Get it next time.</h1><p>Every clue you miss teaches you the facts around its answer, then bounces back as a different clue.</p></div>
 ${heroArt()}</div>
-<div class="modes">${sv?`<button class="go" data-a="resume"><strong>Resume game</strong><span>${sv.mode==='solo'?'Solo':'Party'}, ${sv.play==='surv'?'survivor, level '+sv.lv:sv.players.map(p=>sv.play==='team'?p.score:money(p.score)).join(' to ')}</span></button>`:''}
-<button ${go('daily')} data-a="daily"><strong>${dd?'Daily: '+right10(dy)+' of 10':dy?.g.length?'Finish the daily':'The daily ten'}</strong><span>${dd?'See the leaderboard and share it':'The same ten clues for everyone today'}</span></button>
-<button ${go('solo')} data-a="setup" data-v="solo"><strong>Solo game</strong><span>A full board, or survivor: three strikes and you're out</span></button>
-<button ${go('drill')} data-a="drill" ${d?'':'disabled'}><strong>${d?plural(d,'rebound')+' due':'No rebounds due'}</strong><span>${d?'Your misses, asked a new way':'Your misses will collect here'}</span></button>
-<button data-a="quick"><strong>Ten quick clues</strong><span>Five quiz show, five bar trivia</span></button>
-<button data-a="setup" data-v="local"><strong>Party on one device</strong><span>Buzzer board, trivia night or survivor</span></button>
-<button data-a="online"><strong>Online room</strong><span>The same games, up to 12 phones</span></button>
-<button data-a="screen"><strong>Big screen</strong><span>Clues on the TV, phones as buzzers</span></button></div>
-<p class="soft" style="margin-top:16px">${n>1?`<b style="color:var(--ball)">${n} days in a row.</b> `:''}${newCats()}${CATS.length} categories, ${Object.keys(CARD).length.toLocaleString('en-US')} answers, ${Object.values(CARD).reduce((n,c)=>n+asks(c).length,0).toLocaleString('en-US')} clues. Not affiliated with any TV quiz show, studio or publisher.</p><p><button class="line small" data-a="welcome">How to play</button></p>`},
+<div class="modes">${sv?t('resume','','Resume game',`${sv.mode==='solo'?'Solo':'Party'}, ${kind||sv.players.map(p=>sv.play==='team'?p.score:money(p.score)).join(' to ')}`,'class="go wide"'):''}
+${t('daily','',dd?right10(dy)+' of 10 today':dy?.g.length?'Finish the daily':'The daily ten',dd?'See the board, share it':n>1?`${n} days in a row`:'The same ten for everyone',go('daily'))}
+${t('drill','',d?plural(d,'rebound')+' due':'No rebounds due',d?'Your misses, asked a new way':'Your misses collect here',go('drill')+(d?'':' disabled'))}</div>
+<h2 class="lbl">On your own</h2><div class="modes">
+${t('solo','buzz','Board','Pick clues, wager, final')}${t('solo','surv','Survivor','Harder and harder, three strikes')}${t('solo','slow','Clue by clue','Guess early for more points')}${t('blitz','','Sixty seconds',bz?`Your best is ${bz}`:'As many as you can')}
+${t('quick','','Ten quick clues','Then challenge a friend')}${t('study','','Practice a subject','Work on your weak spots')}</div>
+<h2 class="lbl">Together</h2><div class="modes">
+${t('online','','Online room','Up to 12 phones')}${t('setup','local','One device','Pass it around, 2 to 4')}${t('screen','','Big screen','Clues on the TV, phones as buzzers')}</div>
+<p class="soft" style="margin-top:20px">${newCats()}${CATS.length} categories, ${Object.keys(CARD).length.toLocaleString('en-US')} answers. Not affiliated with any TV quiz show, studio or publisher.</p><p><button class="line small" data-a="welcome">How to play</button></p>`},
 setup(){
-  const s=P.setup,m=U.mode,on=m==='online'||m==='tv',g=['team','surv'].includes(s.play)?s.play:'buzz';
-  return`<form class="stack" data-f="setup" style="max-width:640px;margin:auto;gap:22px"><h2>${m==='solo'?'Solo game':m==='local'?'Party on one device':m==='tv'?'New room on this screen':'Host a room'}</h2>
-${m==='local'?`<fieldset class="stack"><legend>Players</legend>${[0,1,2,3].map(i=>`<input id="pn${i}" maxlength="16" placeholder="${i<2?'Player '+(i+1):'Player '+(i+1)+' (optional)'}" aria-label="Player ${i+1} name" value="${i===0?esc(P.name):''}">`).join('')}<p class="soft">Misses by the first player go into this device's Study list.</p></fieldset>`:''}
+  const s=P.setup,m=U.mode,on=m==='online'||m==='tv',g=MODES.includes(s.play)?s.play:'buzz',sg=['surv','slow'].includes(s.solo)?s.solo:'buzz',X=[s.gentle&&'gentler clues',P.easy&&m!=='tv'&&'pick from four',s.style&&s.style!=='mix'&&(s.style==='quiz'?'quiz show only':'bar trivia only'),s.areas.length&&plural(s.areas.length,'subject')].filter(Boolean).join(', ');
+  return`<form class="stack setup" data-f="setup"><h2>${m==='solo'?'Solo game':m==='local'?'Party on one device':m==='tv'?'New room on this screen':'Host a room'}</h2>
+${m==='local'?`<fieldset class="stack"><legend>Players</legend><div class="names">${[0,1,2,3].map(i=>`<input id="pn${i}" maxlength="16" placeholder="${i<2?'Player '+(i+1):'Player '+(i+1)+' (optional)'}" aria-label="Player ${i+1} name" value="${i===0?esc(P.name):''}">`).join('')}</div><p class="soft">Misses by the first player go into this device's Study list.</p></fieldset>`:''}
 ${m==='online'?`<label class="stack" style="gap:6px"><b>Your name or team name</b><input id="pn0" maxlength="16" value="${esc(P.name)}" required></label>`:''}
-${m==='solo'?`<fieldset><legend>Game</legend>${pick('solo','radio',[['buzz','Board'],['surv','Survivor']],s.solo||'buzz')}<p class="soft xb">Pick clues from a board, with wagers and a final.</p><p class="soft xs">Clues get harder at every level. Three misses end the run. How long can you last?</p></fieldset>`:
-`<fieldset><legend>Game</legend>${pick('play','radio',[['buzz','Buzzer board'],['team','Trivia night'],['surv','Survivor']],g)}<p class="soft xb">Pick from a board and buzz in first. Wrong answers cost you.</p><p class="soft xt">Like a bar trivia night: everyone answers every question, one score sheet, no buzzers.${m==='local'?' On one device, you pass it around to type.':' Playing in teams? Use one phone per team.'}</p><p class="soft xs">Everyone gets the same question, and they get harder at every level. Three strikes and you're out. The last one standing wins.</p></fieldset>`}
-<fieldset ${m==='solo'?'class="xb"':''}><legend>Length</legend>${m==='solo'?pick('len','radio',[['quick','Quick, 15 clues'],['full','One board, 30 clues'],['match','Two boards, 60 clues']],s.len):pick('len','radio',[['quick','Quick'],['full','Standard'],['match','Long']],s.len)+'<p class="soft xb">15, 30 or 60 clues.</p><p class="soft xt">2, 4 or 6 rounds of five, then a final question. Special rounds are extra.</p><p class="soft xs">3, 4 or 6 questions at each level.</p>'}</fieldset>
+<fieldset><legend>Game</legend>${m==='solo'?pick('solo','radio',[['buzz','Board'],['surv','Survivor'],['slow','Clue by clue']],sg):pick('play','radio',[['buzz','Buzzer board'],['team','Trivia night'],['slow','Clue by clue'],['surv','Survivor']],g)}
+<p class="soft xb">${m==='solo'?'Pick clues from a board, with wagers and a final.':'Pick from a board and buzz in first. Wrong answers cost you.'}</p><p class="soft xt">Like a bar trivia night: everyone answers every question, one score sheet, no buzzers.${m==='local'?' On one device, you pass it around to type.':' Playing in teams? Use one phone per team.'}</p>
+<p class="soft xs">${m==='solo'?'Clues get harder at every level. Three misses end the run. How long can you last?':"Everyone gets the same question, and they get harder at every level. Three strikes and you're out. The last one standing wins."}</p><p class="soft xc">Hints about one answer come up one at a time. Get it on the first hint for 5 points, on the last for 1. One guess per hint, and a wrong guess costs nothing.</p></fieldset>
+<fieldset ${m==='solo'?'class="xb"':''}><legend>Length</legend>${m==='solo'?pick('len','radio',[['quick','15 clues'],['full','30 clues'],['match','60 clues']],s.len):pick('len','radio',[['quick','Quick'],['full','Standard'],['match','Long']],s.len)+'<p class="soft xb">15, 30 or 60 clues.</p><p class="soft xt">2, 4 or 6 rounds of five, then a final question. Special rounds are extra.</p><p class="soft xs">3, 4 or 6 questions at each level.</p><p class="soft xc">5, 8 or 12 answers.</p>'}</fieldset>
+${m==='solo'?`<fieldset><legend>Clock</legend>${pick('timer','radio',[['15','15 seconds'],['25','25 seconds'],['0','No clock']],s.timer)}<p class="soft xb xs">Reading time is added on top.</p></fieldset>`:''}
+<details class="more"><summary>More options<span>${X||'Style, subjects, difficulty'}</span></summary><div class="stack" style="gap:22px">
+<fieldset><legend>Difficulty</legend><div class="pick"><label><input type="checkbox" id="gentle" ${s.gentle?'checked':''}><span>Gentler clues</span></label>${m==='tv'?'':`<label><input type="checkbox" id="easy" name="easy" ${P.easy?'checked':''}><span>${m==='local'?'P':'Let me p'}ick from four answers</span></label>`}</div><p class="soft">${on?'Gentler clues are for the whole room. Each person can choose on their own phone whether to pick from four answers.':m==='solo'?'Either one keeps the game off the shared leaderboard.':'Good for a mixed crowd.'}</p></fieldset>
 ${m==='solo'?'':`<fieldset class="xb"><legend>Reading time before buzzers open</legend>${pick('read','radio',[['0.65','Shorter'],['1','Normal'],['1.5','Longer']],s.read||'1')}<p class="soft">Normal is about 11 seconds for a full clue. Buzzers open sooner if everyone taps that they've read it.</p></fieldset>`}
 ${on?`<fieldset class="xts"><legend>Time to answer</legend>${pick('secs','radio',[['30','30 seconds'],['45','45 seconds'],['75','75 seconds']],s.secs||'45')}</fieldset>`:''}
-${m==='solo'?`<fieldset><legend>Time to answer</legend>${pick('timer','radio',[['15','15 seconds'],['25','25 seconds'],['0','No clock']],s.timer)}<p class="soft">Reading time is added on top.</p></fieldset>`:''}
-<fieldset><legend>Difficulty</legend><div class="pick"><label><input type="checkbox" id="gentle" ${s.gentle?'checked':''}><span>Gentler clues</span></label>${m==='tv'?'':`<label><input type="checkbox" id="easy" name="easy" ${P.easy?'checked':''}><span>${m==='local'?'P':'Let me p'}ick from four answers</span></label>`}</div><p class="soft">${on?'Gentler clues are for the whole room. Each person can choose on their own phone whether to pick from four answers.':m==='solo'?'Either one keeps the game off the shared leaderboard.':'Good for a mixed crowd.'}</p></fieldset>
 ${m==='solo'?'':`<fieldset class="xt"><legend>Special rounds</legend>${pick('special','radio',[['1','On'],['0','Off']],s.special===false?'0':'1')}<p class="soft">True or false, closest number, name three, flags and picture puzzles, mixed in between the regular rounds.</p></fieldset>`}
 <fieldset><legend>Style</legend>${pick('style','radio',[['mix','Half and half'],['quiz','Quiz show'],['pub','Bar trivia']],s.style||'mix')}</fieldset>
 <fieldset><legend>Subjects</legend><div class="gq">${pick('areas','checkbox',QUIZ.map(a=>[a,a]),s.areas)}</div><div class="gp">${pick('areas','checkbox',PUB.map(a=>[a,a]),s.areas)}</div>${CATS.some(c=>c.own&&c.ids.length>=5)?pick('areas','checkbox',[['My clues','My clues']],s.areas):''}<p class="soft">Pick none to play them all.</p></fieldset>
-<div class="pick xbt"><label><input type="checkbox" id="lean" ${s.lean?'checked':''}><span>Lean toward my weaker subjects</span></label></div>
-<p id="err" class="bad" role="alert"></p><div class="row"><button class="go">${on?'Open the room':'Start'}</button><button type="button" class="line" data-a="home">Back</button></div></form>`},
+<div class="pick xbt"><label><input type="checkbox" id="lean" ${s.lean?'checked':''}><span>Lean toward my weaker subjects</span></label></div></div></details>
+<div class="act"><p id="err" class="bad" role="alert"></p><div class="row"><button class="go">${on?'Open the room':'Start'}</button><button type="button" class="line" data-a="home">Back</button></div></div></form>`},
+blitz(){
+  const b=U.b;
+  if(!b.on&&!b.end)return`<div class="stack welcome"><h1>Sixty seconds</h1><p>Bar trivia, four choices, one minute. Tap the right answer and keep going. A miss shows you the answer for a moment while the clock runs.</p><div class="row"><button id="next" class="go" data-a="bgo">Start the clock</button><button class="line" data-a="home">Back</button></div></div>`;
+  if(b.end){const best=Math.max(0,...P.games.filter(g=>g.b==='blitz'&&g.id!==b.id).map(g=>g.s)),miss=[...new Set(b.log.filter(x=>!x.ok).map(x=>x.id))];
+    return`<div class="stack"><h2>${b.r} right in sixty seconds</h2><p>${b.r>best&&best?`A new best. The old one was ${best}.`:best?`Your best is ${Math.max(best,b.r)}.`:'That is the one to beat.'} ${b.best>1?`Your longest run was ${b.best} in a row.`:''}</p>${newBadges()}${nameForm('blitz',b.id)}
+    <div class="row"><button class="go" data-a="blitz">Go again</button>${miss.length?`<button data-a="drill" data-v="${esc(miss.join(' '))}">Drill the ${plural(miss.length,'miss').replace('misss','misses')}</button>`:''}<button data-a="home">Home</button></div>
+    ${miss.length?`<h3 style="margin-top:12px">What to take away</h3><div class="list">${miss.map(row).join('')}</div>`:''}</div>`}
+  const c=card(b.ids[b.n]);
+  return`<div class="btop"><b class="num" id="bsec">${Math.ceil(Math.max(0,b.at-performance.now())/1000)}</b><div class="bar"><i id="btime"></i></div><span><b class="num">${b.r}</b> right</span></div><div class="clue"><div class="meta"><span>${esc(c.cat)}</span></div><p class="q">${esc(c.q)}</p></div><div class="under choices">${b.opts.map((o,i)=>`<button data-a="bpick" data-v="${i}" ${b.hit!=null?'disabled':''} class="${b.hit!=null?(o===c.a?'yes':b.hit===i?'no':''):''}">${esc(o)}</button>`).join('')}</div>`},
+vs(){const x=U.vs;return`<div class="stack welcome"><h1>${esc(x.n)} got ${x.s} of ${x.ids.length}. Your turn.</h1><p>You'll get the same ${x.ids.length} clues in the same order. No clock. Only your first try at each one counts.</p><div class="row"><button id="next" class="go" data-a="vsgo">Take the challenge</button><button class="line" data-a="home">Not now</button></div></div>`},
 online(){
   if(self.claude) return`<div class="stack" style="max-width:600px;margin:auto"><h2>Online rooms run on your own site</h2><p>This page can't connect phones to each other. The copy on GitHub Pages can: this button opens a room there, with a code friends can join by.</p><p>Party mode works here right now.</p><div class="row"><button class="go" data-a="setup" data-v="local">Party on one device</button><button class="line" data-a="home">Back</button></div></div>`;
   return`<div class="two" style="max-width:860px;margin:auto"><form class="stack" data-f="join"><h2>Join a room</h2><label class="stack" style="gap:6px"><b>Your name or team name</b><input id="jn" maxlength="16" value="${esc(P.name)}" required></label><label class="stack" style="gap:6px"><b>Room code</b><input id="jc" maxlength="4" autocapitalize="characters" autocomplete="off" value="${esc(U.code||'')}" required></label>${easyBox()}<p id="err" class="bad" role="alert">${esc(U.err||'')}</p><button class="go">Join</button></form>
@@ -2371,7 +2420,7 @@ ${t?`<fieldset><legend>Should this screen read the clues aloud?</legend>${pick('
 welcome(){
   const i=U.i||0,W=[
     ['Miss it once. Get it next time.','Every clue you miss opens a short lesson. It comes back later as a different clue, until you know it for good.',`<div class="wart">${heroArt()}</div>`],
-    ['Play it your way','Play alone, pass one device around, or open a room where every phone is a buzzer. The board can go up on a TV too.',`<div class="wgames"><div><b>Buzzer board</b><span>Pick a clue. The fastest buzzer answers.</span></div><div><b>Trivia night</b><span>Everyone answers. One score sheet.</span></div><div><b>Survivor</b><span>It gets harder and harder. Three strikes and you're out.</span></div></div>`],
+    ['Play it your way','Play alone, pass one device around, or open a room where every phone is a buzzer. The board can go up on a TV too.',`<div class="wgames"><div><b>Buzzer board</b><span>Pick a clue. The fastest buzzer answers.</span></div><div><b>Trivia night</b><span>Everyone answers. One score sheet.</span></div><div><b>Clue by clue</b><span>Hints come one at a time. Guess early for more points.</span></div><div><b>Survivor</b><span>It gets harder and harder. Three strikes and you're out.</span></div></div>`],
     ['How do you want to answer?','You can change this whenever you start a game. Spelling is forgiven either way.',`<div class="wgames"><button data-a="easy" data-v="0" class="${P.easy?'':'on'}" aria-pressed="${!P.easy}"><b>Type my answers</b><span>The real thing, and better practice.</span></button><button data-a="easy" data-v="1" class="${P.easy?'on':''}" aria-pressed="${!!P.easy}"><b>Pick from four</b><span>Easier, and good for kids and first-timers.</span></button></div>`]];
   const [h,t,x]=W[i];
   return`<div class="stack welcome"><div class="pips3" role="img" aria-label="Step ${i+1} of 3">${W.map((_,j)=>`<i class="${j<=i?'y':''}"></i>`).join('')}</div><h1>${h}</h1><p>${t}</p>${x}<div class="row"><button id="next" class="go" data-a="wnext">${i<2?'Next':'Start playing'}</button>${i<2?'<button class="line" data-a="wskip">Skip</button>':''}</div></div>`},
@@ -2381,9 +2430,16 @@ game(){
   if(NET.lost) return`<div class="stack"><h2>Reconnecting</h2><p>Lost touch with the host. Your score is safe. If the host doesn't come back, another device takes over in a few seconds.</p><button data-a="quit">Leave the room</button></div>`;
   if(v.hold)return`<div class="stack"><h2>The game is moving</h2><p>The host dropped off, so the room is moving to ${esc(v.moved)==='the big screen'?'the big screen':esc(v.moved)+"'s device"}. Waiting a moment for everyone to come back.</p>${scores()}</div>`;
   if(v.phase==='lobby'){const url=roomURL(v.room);
-    return`<div class="two"><div class="stack"><h2>Room code</h2><p class="code">${esc(v.room)}</p><div class="row"><button class="small" data-a="share" data-v="${esc(url)}">Share the link</button></div><p class="soft" style="overflow-wrap:anywhere">${esc(url)}</p>${v.tv?'':'<p class="soft">Have a TV? Open the link there, choose Big screen on the home page and enter this code.</p>'}</div><div class="stack"><h2>${plural(v.players.length,'player')} in</h2><div class="log">${v.players.map(p=>`<div><b>${esc(p.name)}</b><span class="soft">${p.id===v.host?'Host':p.on?'Ready':'Away'}</span></div>`).join('')}</div>${isHost?`<div class="pick" role="group" aria-label="Game">${[['buzz','Buzzer board'],['team','Trivia night'],['surv','Survivor']].map(([k,l])=>`<label><input type="radio" name="lp" id="lp-${k}" value="${k}" ${v.play===k?'checked':''}><span>${l}</span></label>`).join('')}</div>`:''}<p class="soft">${gameLine(v)}</p>${easyBox()}
+    return`<div class="two"><div class="stack"><h2>Room code</h2><p class="code">${esc(v.room)}</p><div class="row"><button class="small" data-a="share" data-v="${esc(url)}">Share the link</button></div><p class="soft" style="overflow-wrap:anywhere">${esc(url)}</p>${v.tv?'':'<p class="soft">Have a TV? Open the link there, choose Big screen on the home page and enter this code.</p>'}</div><div class="stack"><h2>${plural(v.players.length,'player')} in</h2><div class="log">${v.players.map(p=>`<div><b>${esc(p.name)}</b><span class="soft">${p.id===v.host?'Host':p.on?'Ready':'Away'}</span></div>`).join('')}</div>${isHost?`<div class="pick" role="group" aria-label="Game">${[['buzz','Buzzer board'],['team','Trivia night'],['slow','Clue by clue'],['surv','Survivor']].map(([k,l])=>`<label><input type="radio" name="lp" id="lp-${k}" value="${k}" ${v.play===k?'checked':''}><span>${l}</span></label>`).join('')}</div>`:''}<p class="soft">${gameLine(v)}</p>${easyBox()}
   ${isHost?`<button class="go" data-a="act" data-v='{"t":"start"}' ${v.players.length<2?'disabled':''}>${v.players.length<2?'Waiting for a second player':'Start the game'}</button>`:'<p>The host will start the game.</p>'}</div></div>`}
   if(v.phase==='lvl')return sc+`<div class="clue callout lvl"><div class="meta"><span>Survivor</span><span>${s?plural(STRIKES-v.players[0].st,'strike')+' left':plural(v.players.filter(p=>!p.out).length,'player')+' left'}</span></div><h2 class="big">Level ${v.lv}</h2><p class="q">${lvlLine(v)}</p>${timebar()}</div>`;
+  if(v.phase==='slow'){const got=x=>c.got.includes(x),out=x=>c.miss.includes(x),tryd=lastTry.n===v.gid+c.n&&lastTry.t?`<p class="bad" style="margin-top:12px">Not ${esc(lastTry.t)}.</p>`:'',pts=HINTS-c.step,last=c.step>=c.hn-1;
+    const top=sc+`<div class="clue"><div class="meta"><span>${esc(c.cat)}</span><span>${v.qi} of ${v.per}, worth ${pts}</span></div>${hintList(c)}${timebar()}</div>`,wait=v.players.filter(p=>p.on&&!got(p.id)&&!out(p.id)).length;
+    if(s)return top+tryd+answerBox(c,me,'Guess',`<button type="button" class="line" data-a="noidea" data-v="${esc(me)}">${last?'Show the answer':'Next hint'}</button>`);
+    if(on)return top+(got(me)?'<p class="say good under">You got it. Waiting for the others.</p>':out(me)?`${tryd}<p class="say under">${last?'That was the last hint.':'One guess per hint. Another is on the way.'} Waiting for ${plural(wait,'player')}.</p>`:tryd+answerBox(c,me,'Guess',`<button type="button" class="line" data-a="noidea" data-v="${esc(me)}">${last?'I don\'t know':'Wait for a hint'}</button>`))+(c.got.length&&!got(me)?`<p class="soft" style="margin-top:12px">${c.got.map(nameOf).join(', ')} got it.</p>`:'');
+    const who=v.players.find(p=>passed===v.gid+c.n+'.'+c.step+p.id&&!out(p.id));
+    if(who)return top+`<p class="say under">${esc(who.name)}, what is it?</p>`+answerBox(c,who.id,'Guess','<button type="button" class="line" data-a="passok" data-v="">Never mind</button>');
+    return top+tryd+`<div class="under"><p class="say">Who knows it?</p><div class="buzzers">${v.players.map(p=>`<button class="buzz ${out(p.id)?'':'live'}" ${out(p.id)?'disabled':''} data-a="passok" data-v="${v.gid+c.n+'.'+c.step+p.id}">${esc(p.name)}</button>`).join('')}</div><button class="line" data-a="act" data-v='{"t":"hint"}'>${last?'Nobody knows':'Next hint'}</button></div>`}
   if(v.phase==='rintro'){const t=v.tr,js=(on?v.players.filter(p=>p.id===me):v.players).filter(p=>!(p.id in v.jokers));
     return`<div class="two"><div class="stack"><div class="clue"><div class="meta"><span>${t.reb?'One more chance':`Round ${t.i+1} of ${t.of}`}</span><span>${t.sp?'Special round':plural(t.n,'question')}</span></div><h2>${esc(t.name)}</h2><p>${roundLine(t)}</p></div>
     ${js.map(p=>`<button data-a="joker" data-v="${esc(p.id)}">${on?'Double my points this round':esc(p.name)+': double points this round'}</button>`).join('')}${js.length?'<p class="soft">Each player can double one round per game.</p>':''}
@@ -2411,46 +2467,46 @@ game(){
     const p=v.players.find(x=>x.id===who),key=v.phase+who+(surv?c.n:'');
     if(v.mode==='local'&&passed!==key)return top+`<div class="under"><p class="say">Pass the device to ${esc(p.name)}.</p><button class="go" data-a="passok" data-v="${key}">I'm ${esc(p.name)}</button></div>`;
     return top+(s?'':`<p class="say under">${ghost?"You're out, but you can still play along":esc(p.name)}</p>`)+(bet?betForm(who,Math.max(p.score,v.play==='team'?20:1000),0):answerBox(c,who,'Lock it in',v.phase==='all'?`<button type="button" class="line" data-a="noidea" data-v="${esc(who)}">No idea</button>`:''))}
-  if(v.phase==='reveal'){const ok=c.log.some(l=>l.ok),my=c.log.filter(l=>l.pid===mine()).pop(),key=v.gid+c.n,P1=v.players[0],k=c.card,num=c.type==='num',all=v.play==='team'||surv;
-    const got=c.log.filter(l=>l.ok&&!l.out),head=c.type==='list'&&!s?`${got.length||'Nobody'} got all three.`:num?(got.length?got.map(l=>nameOf(l.pid)).join(' and ')+(got.length>1?' were':' was')+(got[0].off===0?' exactly right.':' closest.'):'Nobody guessed.'):surv&&s?(ok?'Right.':P1.st>=STRIKES?'Strike three. That\'s the run.':`Strike ${P1.st===1?'one':'two'}.`):s?(ok?`Right. ${my.d?'+'+money(my.d):''}`:my?.text?`Not quite. ${my.d?money(my.d):'No penalty'}`:my?.timeout?'Out of time.'+(my.d?' '+money(my.d):''):'Here is the answer.'):all?`${got.length||'Nobody'}${got.length?` of ${c.log.filter(l=>!l.out).length}`:''} got it.`:ok?c.log.filter(l=>l.ok).map(l=>nameOf(l.pid)).join(' and ')+' got it.':'Nobody got it.';
-    const flip=(l,i)=>c.type==='list'?`<span class="row" style="gap:6px"><button class="small line" aria-label="One less for ${nameOf(l.pid)}" data-a="act" data-v='{"t":"adj","i":${i},"v":-1}'>&minus;</button><button class="small line" aria-label="One more for ${nameOf(l.pid)}" data-a="act" data-v='{"t":"adj","i":${i},"v":1}'>+</button></span>`:num||c.type==='tf'||l.out?'':l.text||l.ok?`<button class="small line" data-a="act" data-v='{"t":"flip","i":${i}}'>${l.ok?'Mark it wrong':s?'I was right':'Give credit'}</button>`:'';
+  if(v.phase==='reveal'){const ok=c.log.some(l=>l.ok),my=c.log.filter(l=>l.pid===mine()).pop(),key=v.gid+c.n,P1=v.players[0],k=c.card,num=c.type==='num',slow=v.play==='slow',all=v.play==='team'||surv||slow;
+    const got=c.log.filter(l=>l.ok&&!l.out),head=c.type==='list'&&!s?`${got.length||'Nobody'} got all three.`:num?(got.length?got.map(l=>nameOf(l.pid)).join(' and ')+(got.length>1?' were':' was')+(got[0].off===0?' exactly right.':' closest.'):'Nobody guessed.'):slow&&s?(ok?`Right, ${my.step===0?'from the very first hint':'on hint '+(my.step+1)}. +${my.d}`:'Here is the answer.'):surv&&s?(ok?'Right.':P1.st>=STRIKES?'Strike three. That\'s the run.':`Strike ${P1.st===1?'one':'two'}.`):s?(ok?`Right. ${my.d?'+'+money(my.d):''}`:my?.text?`Not quite. ${my.d?money(my.d):'No penalty'}`:my?.timeout?'Out of time.'+(my.d?' '+money(my.d):''):'Here is the answer.'):all?`${got.length||'Nobody'}${got.length?` of ${c.log.filter(l=>!l.out).length}`:''} got it.`:ok?c.log.filter(l=>l.ok).map(l=>nameOf(l.pid)).join(' and ')+' got it.':'Nobody got it.';
+    const flip=(l,i)=>c.type==='list'?`<span class="row" style="gap:6px"><button class="small line" aria-label="One less for ${nameOf(l.pid)}" data-a="act" data-v='{"t":"adj","i":${i},"v":-1}'>&minus;</button><button class="small line" aria-label="One more for ${nameOf(l.pid)}" data-a="act" data-v='{"t":"adj","i":${i},"v":1}'>+</button></span>`:num||c.type==='tf'||l.out||(l.ok&&(l.ch||exact(l.text,k)))?'':l.text||l.ok?`<button class="small line" data-a="act" data-v='{"t":"flip","i":${i}}'>${l.ok?'Mark it wrong':s?'I was right':'Give credit'}</button>`:'';
     const mark=l=>surv?(l.out?'<span class="soft">playing along</span>':c.kind==='tb'?`<span class="${l.ok?'good':'bad'}">${l.ok?'closest':''}</span>`:l.ok?'<span class="good">safe</span>':(n=>`<span class="bad">${n>=STRIKES?'strike three':n===2?'strike two':'strike one'}</span>`)(v.players.find(p=>p.id===l.pid)?.st)):`<span class="${l.d>0||l.ok?'good':'bad'}">${l.d>0?'+':''}${pt(l.d)}</span>`;
     const nxt=isHost||(!all&&me===v.ctrl)?`<button id="next" class="go" data-a="act" data-v='{"t":"next"}'>${c.kind==='final'||(surv&&s&&P1.st>=STRIKES)?'See the results':v.play==='team'&&v.tr.q>=v.tr.n?'Round scores':'Next'}</button>`:`<p class="soft">${all?'The host will move on.':'Waiting for the next pick.'}</p>`;
     return sc+`<div class="stack"><p class="say ${ok?'good':'bad'}" style="font-size:22px">${head}</p>${artOf(c)?`<div class="art">${artOf(c)}</div>`:''}<p class="soft">${esc(c.q)}</p>
     ${c.log.some(l=>l.text||!s)?`<div class="log">${c.log.map((l,i)=>`<div><span>${s?'You said':nameOf(l.pid)}: <b>${l.text?esc(c.type==='list'?l.text.split(' | ').filter(Boolean).join(', '):num&&toNum(l.text)!==null&&k.unit?commas(toNum(l.text)):l.text):'no answer'}</b>${l.ch&&!s?' <span class="soft">(picked from four)</span>':''}${s?'':' '+mark(l)}</span>${isHost?flip(l,i):''}</div>`).join('')}</div>`:''}
-    <div class="row">${nxt}</div>${lesson(k,c.q)}${report(k,c.q,my&&!my.ok&&!num&&c.type!=='tf'?my.text:'')}
+    <div class="row">${nxt}</div>${my&&!my.ok?mixedUp(my.text,k):''}${lesson(k,c.q)}${report(k,c.q,my&&!my.ok&&!num&&c.type!=='tf'?my.text:'')}
     ${!s&&!my&&studied(k)?`<button data-a="add" data-v="${key}" ${added[key]?'disabled':''}>${added[key]?'Added to your rebounds':"I didn't know it, add to my rebounds"}</button>`:''}</div>`}
-  if(v.phase==='over'){const r=ranked(v),miss=[...new Set(sess.filter(x=>!x.ok).map(x=>x.id))].filter(card),right=sess.filter(x=>x.ok).length;
-    const stats=surv?`<div class="stats"><div><b class="num">${r[0].score}</b>right</div><div><b class="num">${v.lv}</b>level reached</div><div><b class="num">${miss.length}</b>to learn</div></div>`:`<div class="stats"><div><b class="num">${right}</b>right</div><div><b class="num">${miss.length}</b>to learn</div><div><b class="num">${money(r[0].cor)}</b>Coryat score</div></div><p class="soft">A Coryat score leaves out wagers, the rebound round and the final. It is the fairest number to track from game to game.</p>`;
+  if(v.phase==='over'){const r=ranked(v),miss=[...new Set(sess.filter(x=>!x.ok).map(x=>x.id))].filter(card),right=sess.filter(x=>x.ok).length,slow=v.play==='slow';
+    const stats=slow?`<div class="stats"><div><b class="num">${r[0].cor}</b>solved</div><div><b class="num">${v.per}</b>answers</div><div><b class="num">${miss.length}</b>to learn</div></div>`:surv?`<div class="stats"><div><b class="num">${r[0].score}</b>right</div><div><b class="num">${v.lv}</b>level reached</div><div><b class="num">${miss.length}</b>to learn</div></div>`:`<div class="stats"><div><b class="num">${right}</b>right</div><div><b class="num">${miss.length}</b>to learn</div><div><b class="num">${money(r[0].cor)}</b>Coryat score</div></div><p class="soft">A Coryat score leaves out wagers, the rebound round and the final. It is the fairest number to track from game to game.</p>`;
     return`<div class="stack"><h2>${winLine(v,r)}</h2>
-    ${s?`${stats}${newBadges()}${v.ranked?nameForm(surv?'surv':v.len,v.gid):'<p class="note">Only clocked games with typed answers, both styles, every subject and built-in clues go on the leaderboard. This one is in your history.</p>'}`:`<div class="log">${r.map(p=>`<div><b>${esc(p.name)}</b><b class="num">${surv?p.score+' right':pt(p.score)}</b></div>`).join('')}</div>${newBadges()}`}
+    ${s?`${stats}${newBadges()}${v.ranked?nameForm(BM[v.play]?v.play:v.len,v.gid):'<p class="soft">Saved to your history. The leaderboard takes clocked games with typed answers and every subject.</p>'}`:`<div class="log">${r.map(p=>`<div><b>${esc(p.name)}</b><b class="num">${surv?p.score+' right':pt(p.score)}</b></div>`).join('')}</div>${newBadges()}`}
     <div class="row">${miss.length?`<button class="go" data-a="drill" data-v="${esc(miss.join(' '))}">Drill ${miss.length===1?'this miss':'these '+miss.length+' misses'}</button>`:''}${isHost?`<button ${miss.length?'':'class="go"'} data-a="act" data-v='{"t":"again"}'>Play again</button>`:''}<button data-a="home">${on?'Leave the room':'Home'}</button></div>
     ${miss.length?`<h3 style="margin-top:12px">What to take away</h3><div class="list">${miss.map(id=>row(id)).join('')}</div>`:'<p>No misses to study. A clean sheet.</p>'}</div>`}
   return''},
 drill(){
   const d=U.d,c=card(d.id);
   if(d.end&&d.daily)return dailyEnd(d.daily);
-  if(d.end){const f=d.first,ok=f.filter(x=>x.ok).length,n=inBook().filter(([,e])=>e.b>=5).length;
-    return`<div class="stack"><h2>${ok} of ${f.length} on the first try</h2><p>${f.length-ok?'The ones you missed are back in your rebounds.':'Every one moves further out. Next time will be a real test.'}${n?' '+plural(n,'answer')+' locked in for good.':''}</p><div class="row">${due().length?`<button class="go" data-a="drill">Keep going, ${due().length} due</button>`:''}<button ${due().length?'':'class="go"'} data-a="home">Home</button><button data-a="study">Study list</button></div>${newBadges()}<div class="list">${f.filter(x=>!x.ok).map(x=>row(x.id)).join('')}</div></div>`}
-  const top=d.daily?`<p class="soft" style="margin-bottom:10px">The daily ten. Clue ${P.daily[d.daily].g.length+1} of 10, ${right10(P.daily[d.daily])} right so far.</p>`:`<p class="soft" style="margin-bottom:10px">${esc(d.title)}. ${plural(d.q.length+1,'clue')} to go.</p>`;
+  if(d.end){const f=d.first,ok=f.filter(x=>x.ok).length,n=inBook().filter(([,e])=>e.b>=5).length,x=d.vs;
+    return`<div class="stack"><h2>${x?`You ${ok}, ${esc(x.n)} ${x.s}. ${ok>x.s?'You win.':ok<x.s?esc(x.n)+' wins.':'A tie.'}`:ok+' of '+f.length+' on the first try'}</h2>${d.set?`<div class="row"><button class="go" data-a="dare">${x?'Send it back':'Challenge a friend with these ten'}</button></div>`:''}<p>${f.length-ok?'The ones you missed are back in your rebounds.':d.title==='Rebounds'?'Every one moves further out. Next time will be a real test.':'A clean sheet.'}${n?' '+plural(n,'answer')+' locked in for good.':''}</p><div class="row">${d.area?`<button class="go" data-a="practice" data-v="${esc(d.area)}">More ${esc(d.area)}</button>`:''}${due().length?`<button ${d.set||d.area?'':'class="go"'} data-a="drill">Keep going, ${due().length} due</button>`:''}<button data-a="home">Home</button><button data-a="study">Study list</button></div>${newBadges()}<div class="list">${f.filter(x=>!x.ok).map(x=>row(x.id)).join('')}</div></div>`}
+  const top=d.daily?`<p class="soft" style="margin-bottom:10px">The daily ten. Clue ${P.daily[d.daily].g.length+1} of 10, ${right10(P.daily[d.daily])} right so far.</p>`:`<p class="soft" style="margin-bottom:10px">${esc(d.title)}. ${d.again?`Second look, ${d.q.length+1} left`:`Clue ${d.first.length+1} of ${d.total}`}.</p>`;
   if(!d.shown) return top+`<div class="clue"><div class="meta"><span>${esc(c.cat)}</span><span>${d.again?'Second look':P.cards[c.id]?.m?'Rebound':''}</span></div>${c.art&&d.clue===c.q?`<div class="art">${artOf(c)}</div>`:''}<p class="q">${esc(d.clue)}</p></div>${answerBox({type:c.type||'',opts:d.opts},'','Answer',`<button type="button" class="line" data-a="skip">I don't know</button>`,P.easy&&!d.daily)}`;
-  return top+`<div class="stack"><p class="say ${d.ok?'good':'bad'}" style="font-size:22px">${d.ok?'Right.':d.text?'Not quite.':'Here is the answer.'}</p><p class="soft">${esc(d.clue)}</p>${d.text?`<div class="log"><div><span>You said: <b>${esc(d.text)}</b></span><button class="small line" data-a="dflip">${d.ok?'Mark it wrong':'I was right'}</button></div></div>`:''}<div class="row"><button id="next" class="go" data-a="dnext">Next</button></div>${lesson(c,d.clue)}${report(c,d.clue,d.ok?'':d.text)}</div>`},
+  return top+`<div class="stack"><p class="say ${d.ok?'good':'bad'}" style="font-size:22px">${d.ok?'Right.':d.text?'Not quite.':'Here is the answer.'}</p><p class="soft">${esc(d.clue)}</p>${d.text?`<div class="log"><div><span>You said: <b>${esc(d.text)}</b></span>${d.ok&&exact(d.text,c)?'':`<button class="small line" data-a="dflip">${d.ok?'Mark it wrong':'I was right'}</button>`}</div></div>`:''}<div class="row"><button id="next" class="go" data-a="dnext">Next</button></div>${d.ok?'':mixedUp(d.text,c)}${lesson(c,d.clue)}${report(c,d.clue,d.ok?'':d.text)}</div>`},
 scores(){
-  const k=U.b==='daily'||!U.b?today():U.b,g=P.games,solos=g.filter(x=>x.m==='solo'&&x.b==='full'),best=solos.length?Math.max(...solos.map(x=>x.c)):null,avg=a=>a.reduce((n,x)=>n+x.c,0)/a.length,l5=solos.slice(-5),p5=solos.slice(-10,-5),hh=Object.values(P.h2h).sort((a,b)=>b.w+b.l+b.t-a.w-a.l-a.t),L={quick:'Quick',full:'One board',match:'Two boards',team:'Trivia night',surv:'Survivor'};
-  return`<section class="stack"><h2>High scores</h2>${pick('hsb','radio',[['daily','Today\'s ten'],['full','One board'],['match','Two boards'],['quick','Quick'],['surv','Survivor']],U.b||'daily')}${URL_?pick('hsw','radio',[['all','Everyone'],['here','This device']],U.where||'all'):''}
+  const k=U.b==='daily'||!U.b?today():U.b,g=P.games,solos=g.filter(x=>x.m==='solo'&&x.b==='full'),best=solos.length?Math.max(...solos.map(x=>x.c)):null,avg=a=>a.reduce((n,x)=>n+x.c,0)/a.length,l5=solos.slice(-5),p5=solos.slice(-10,-5),hh=Object.values(P.h2h).sort((a,b)=>b.w+b.l+b.t-a.w-a.l-a.t),L={quick:'Quick',full:'One board',match:'Two boards',team:'Trivia night',surv:'Survivor',slow:'Clue by clue',blitz:'Sixty seconds'},won=BADGES.filter(b=>P.badges[b[0]]),todo=BADGES.filter(b=>!P.badges[b[0]]),bad=l=>`<div class="badges">${l.map(([i,n,t])=>`<div class="${P.badges[i]?'won':''}"><b>${n}</b><span>${t}</span></div>`).join('')}</div>`;
+  return`<section class="stack"><h2>High scores</h2>${pick('hsb','radio',[['daily','Today\'s ten'],['full','One board'],['match','Two boards'],['quick','Quick'],['blitz','Sixty seconds'],['slow','Clue by clue'],['surv','Survivor']],U.b||'daily')}${URL_?pick('hsw','radio',[['all','Everyone'],['here','This device']],U.where||'all'):''}
   <div id="hsboard" data-k="${k}">${boardHTML(k)}</div>${URL_||self.claude?'':'<p class="soft">Scores stay on this device until the shared leaderboard is connected.</p>'}</section>
   <section class="stack"><h2>Your record</h2><div class="stats"><div><b class="num">${streak()}</b>day streak</div><div><b class="num">${g.length}</b>${g.length===1?'game':'games'}</div><div><b class="num">${best==null?'None':money(best)}</b>best Coryat, one board</div></div>
   ${l5.length>=3?`<p>Your last ${l5.length} one-board games average ${money(avg(l5))} Coryat${p5.length===5?`, ${avg(l5)>=avg(p5)?'up':'down'} ${money(Math.abs(avg(l5)-avg(p5)))} from the five before`:''}.</p>`:''}
-  ${g.length?`<div class="log">${g.slice(-8).reverse().map(x=>`<div><span><b>${L[x.b]||'Game'}</b>, ${x.m==='solo'?'solo':x.m==='online'?'online':'party'}<br><span class="soft">${new Date(x.t).toLocaleDateString('en-US',{month:'short',day:'numeric'})}, ${x.r} right, ${x.w} missed</span></span><b class="num">${x.b==='team'?x.s+' pts':x.b==='surv'?x.s+' right':money(x.s)}</b></div>`).join('')}</div>`:'<p class="soft">Finished games will be listed here.</p>'}</section>
+  ${g.length?`<div class="log">${g.slice(-8).reverse().map(x=>`<div><span><b>${L[x.b]||'Game'}</b>, ${x.m==='solo'?'solo':x.m==='online'?'online':'party'}<br><span class="soft">${new Date(x.t).toLocaleDateString('en-US',{month:'short',day:'numeric'})}, ${x.r} right, ${x.w} missed</span></span><b class="num">${x.b==='team'?x.s+' points':BM[x.b]?x.s+BM[x.b].u:money(x.s)}</b></div>`).join('')}</div>`:'<p class="soft">Finished games will be listed here.</p>'}</section>
   ${hh.length?`<section class="stack"><h2>Head to head</h2><div class="log">${hh.slice(0,12).map(h=>`<div><b>${esc(h.n)}</b><span>${plural(h.w,'win')}, ${h.l} ${h.l===1?'loss':'losses'}${h.t?', '+plural(h.t,'tie'):''}</span></div>`).join('')}</div></section>`:''}
-  <section class="stack"><h2>${Object.keys(P.badges).length} of ${BADGES.length} badges</h2><div class="badges">${BADGES.map(([i,n,t])=>`<div class="${P.badges[i]?'won':''}"><b>${n}</b><span>${t}</span></div>`).join('')}</div></section>`},
+  <section class="stack"><h2>${won.length} of ${BADGES.length} badges</h2>${won.length?bad(won):'<p class="soft">Your first one is easy: get a missed clue right the second time.</p>'}${todo.length?`<details><summary>${won.length?'Still to win':'See them all'}<span>${todo.length}</span></summary><div class="in">${bad(todo)}</div></details>`:''}</section>`},
 study(){
-  const b=inBook(),lock=b.filter(([,e])=>e.b>=5).length,d=due().length,st=Object.entries(P.areas).filter(([,s])=>s.r+s.w).map(([a,s])=>[a,s.r/(s.r+s.w),s.r+s.w]).sort((x,y)=>x[1]-y[1]);
+  const b=inBook(),lock=b.filter(([,e])=>e.b>=5).length,d=due().length,st=Object.entries(P.areas).filter(([,s])=>s.r+s.w).map(([a,s])=>[a,s.r/(s.r+s.w),s.r+s.w]).sort((x,y)=>(x[2]<5)-(y[2]<5)||x[1]-y[1]),sure=st.filter(x=>x[2]>=5),rest=AREAS.filter(a=>!P.areas[a]);
   return`<section class="stack"><h2>${b.length?'Your rebounds':'Nothing missed yet'}</h2>${b.length?`<div class="stats"><div><b class="num">${d}</b>due now</div><div><b class="num">${b.length-lock-d}</b>coming up</div><div><b class="num">${lock}</b>locked in</div></div>${d?`<button class="go" data-a="drill">Drill ${d>12?'the next 12':d===1?'it now':'all '+d+' now'}</button>`:''}`:'<p>Play a game or ten quick clues. Each miss lands here with its key facts, then comes back after 1, 3, 7 and 21 days. Five right in a row locks it in.</p>'}</section>
-  ${st.length?`<section class="stack"><h2>${st.length>1&&st[0][1]<st.at(-1)[1]?'Weakest: '+esc(st[0][0]):'By subject'}</h2><div class="subj">${st.map(([a,r,n])=>`<div><span>${esc(a)}</span><u><i style="width:${Math.max(2,r*100)}%"></i></u><b>${Math.round(r*100)}%</b></div>`).join('')}</div></section>`:''}
-  <section class="stack"><h2>Look it up</h2><input id="find" type="search" placeholder="Search answers and facts" aria-label="Search answers and facts" value="${esc(U.find||'')}">${pick('show','radio',[['miss','My misses'],...[...new Set(CATS.map(c=>c.area))].map(a=>[a,a])],U.show||(b.length?'miss':AREAS[0]))}<div class="list" id="found">${found()}</div></section>
-  <section class="stack"><h2>Add your own clues</h2><p>Paste rows from a spreadsheet, or type them with bars. A category needs five clues to appear on a board.</p><p class="soft">Category | Clue | Answer; other accepted answer | Key fact | Another fact</p><textarea id="own" aria-label="Your clues" placeholder="Arizona | This city was once the territorial capital | Prescott | It hosts the World's Oldest Rodeo"></textarea><p id="ownmsg" role="status"></p><div class="row"><button data-a="own">Add clues</button></div>${P.custom.length?`<div class="log">${P.custom.map((c,i)=>`<div><span><b>${esc(c.name)}</b>, ${plural(c.cards.length,'clue')}</span><button class="small line" data-a="delown" data-v="${i}">Remove</button></div>`).join('')}</div>`:''}</section>
-  <section class="stack"><h2>Move or reset progress</h2><p>Progress is saved ${cloud?'to your account':'in this browser'}. Copy a backup to carry it to another device, then paste it there.</p><textarea id="bk" aria-label="Backup text" placeholder="Paste a backup here"></textarea><p id="bkmsg" role="status"></p><div class="row"><button data-a="bcopy">Copy my backup</button><button data-a="bload">Load pasted backup</button><button class="line" data-a="reset">${U.sure?'Tap again to erase everything':'Reset progress'}</button></div></section>`}
+  <section class="stack"><h2>Practice a subject</h2><p class="soft">${sure.length>1&&sure[0][1]<sure.at(-1)[1]?`${esc(sure[0][0])} is your weakest so far. `:''}Tap one for ten clues, starting with what you've missed or never seen.</p><div class="subj">${st.map(([a,r,n])=>`<button data-a="practice" data-v="${esc(a)}"><span>${esc(a)}</span><u><i style="width:${n<5?0:Math.max(2,r*100)}%"></i></u><b>${n<5?n+' seen':Math.round(r*100)+'%'}</b></button>`).join('')}</div>${rest.length?`<div class="pick">${rest.map(a=>`<button class="small" data-a="practice" data-v="${esc(a)}">${esc(a)}</button>`).join('')}</div>`:''}</section>
+  <section class="stack"><h2>Look it up</h2><input id="find" type="search" placeholder="Search answers and facts" aria-label="Search answers and facts" value="${esc(U.find||'')}"><select name="show" aria-label="Show">${[['miss','My misses'],...[...new Set(CATS.map(c=>c.area))].map(a=>[a,a])].map(([k,l])=>`<option value="${esc(k)}" ${k===(U.show||(b.length?'miss':AREAS[0]))?'selected':''}>${esc(l)}</option>`).join('')}</select><div class="list" id="found">${found()}</div></section>
+  <section class="stack"><h2>Your clues and backup</h2><details ${P.custom.length?'open':''}><summary>Add your own clues<span>${P.custom.length?plural(P.custom.length,'category').replace('categorys','categories'):''}</span></summary><div class="in stack"><p>Paste rows from a spreadsheet, or type them with bars. A category needs five clues to appear on a board.</p><p class="soft">Category | Clue | Answer; other accepted answer | Key fact | Another fact</p><textarea id="own" aria-label="Your clues" placeholder="Arizona | This city was once the territorial capital | Prescott | It hosts the World's Oldest Rodeo"></textarea><p id="ownmsg" role="status"></p><div class="row"><button data-a="own">Add clues</button></div>${P.custom.length?`<div class="log">${P.custom.map((c,i)=>`<div><span><b>${esc(c.name)}</b>, ${plural(c.cards.length,'clue')}</span><button class="small line" data-a="delown" data-v="${i}">Remove</button></div>`).join('')}</div>`:''}</div></details>
+  <details ${U.sure?'open':''}><summary>Move or reset progress</summary><div class="in stack"><p>Progress is saved ${cloud?'to your account':'in this browser'}. Copy a backup to carry it to another device, then paste it there.</p><textarea id="bk" aria-label="Backup text" placeholder="Paste a backup here"></textarea><p id="bkmsg" role="status"></p><div class="row"><button data-a="bcopy">Copy my backup</button><button data-a="bload">Load pasted backup</button><button class="line" data-a="reset">${U.sure?'Tap again to erase everything':'Reset progress'}</button></div></div></details></section>`}
 };
 function dailyEnd(k){const x=P.daily[k],s=right10(x);
   return`<div class="stack"><h2>${s} of 10 today</h2><div class="pips" role="img" aria-label="${s} right, ${10-s} missed">${[...x.g].map(c=>`<i class="${c==='1'?'y':''}"></i>`).join('')}</div><p>${clock(x.ms)} on the clock. ${s<10?'Your misses are in your rebounds.':'A perfect ten.'} New clues at midnight.</p>
@@ -2462,11 +2518,11 @@ const row=id=>{const c=card(id),e=P.cards[id];return`<details><summary>${esc(c.a
 function found(){const t=(U.find||'').trim().toLowerCase(),b=inBook(),s=U.show||(b.length?'miss':AREAS[0]);
   let ids=t?[...new Set([...Object.keys(CARD),...b.map(x=>x[0])])]:s==='miss'?b.sort((x,y)=>x[1].b-y[1].b||x[1].d-y[1].d).map(x=>x[0]):CATS.filter(c=>c.area===s).flatMap(c=>c.ids);
   if(t)ids=ids.filter(id=>{const c=card(id);return[c.a,...c.alt,c.q,...c.k,c.cat].join(' ').toLowerCase().includes(t)});
-  return ids.length?ids.slice(0,150).map(row).join(''):`<p class="soft">${t?'No answer matches that.':'No misses here yet.'}</p>`}
+  const n=U.more?200:30;return ids.length?ids.slice(0,n).map(row).join('')+(ids.length>n&&!U.more?`<button class="line" data-a="more">Show ${ids.length>200?'more':'all '+ids.length}</button>`:''):`<p class="soft">${t?'No answer matches that.':'No misses here yet.'}</p>`}
 
-let last='',lastKey='';
+let last='',lastKey='',lastTry={};
 function render(){
-  const html=VIEW[U.view](),key=U.view+(U.view==='game'?V.phase+(V.cur?.n||'')+(V.mode==='online'?V.cur?.in?.includes(me):V.cur?.in?.length||0)+(V.lv||0)+!!V.hold+!!NET.lost+(V.cur?.ans||'')+passed:U.view==='drill'?U.d.id+U.d.shown+U.d.count:U.view==='welcome'?U.i:''),fresh=key!==lastKey;
+  const html=VIEW[U.view](),key=U.view+(U.view==='game'?V.phase+(V.cur?.n||'')+(V.mode==='online'?V.cur?.in?.includes(me):V.cur?.in?.length||0)+(V.lv||0)+!!V.hold+!!NET.lost+(V.cur?.ans||'')+passed:U.view==='drill'?U.d.id+U.d.shown+U.d.count:U.view==='welcome'?U.i:U.view==='blitz'?U.b.id+U.b.n+!!U.b.end:''),fresh=key!==lastKey;
   if(html!==last){
     const keep=fresh?[]:[...app.querySelectorAll('input:not([type=radio]):not([type=checkbox]),textarea')].map(e=>[e.id,e.value]),f=document.activeElement?.id;
     app.innerHTML=last=html;
@@ -2476,17 +2532,29 @@ function render(){
   if(fresh){lastKey=key;scrollTo(0,0);const e=$('#ans')||$('#bet')||$('#next');if(!TV)e?.focus({preventScroll:true});
     if(U.view==='game'&&V.cur)$('#live').textContent=V.phase==='reveal'?'Answer: '+V.cur.card.a:V.cur.q||V.cur.cat}
   document.body.classList.toggle('tv',TV&&U.view==='game');document.body.classList.toggle('withtv',!TV&&U.view==='game'&&!!V?.tv);
-  const g=U.view==='game'||U.view==='drill';$('#logo').disabled=g;$('#voice').hidden=!g||!canTalk();$('#voice').setAttribute('aria-pressed',voiceOn());$('#navquit').hidden=!g;$('#navplay').hidden=$('#navstudy').hidden=$('#navscores').hidden=g;
+  const g=(U.view==='game'&&!(V.phase==='over'&&V.mode!=='online'))||(U.view==='drill'&&!U.d.end)||(U.view==='blitz'&&U.b.on);$('#logo').disabled=g;$('#voice').hidden=!g||!canTalk()||U.view==='blitz';$('#voice').setAttribute('aria-pressed',voiceOn());$('#navquit').hidden=!g;$('#navplay').hidden=$('#navstudy').hidden=$('#navscores').hidden=g;
   $('#navplay').toggleAttribute('aria-current',false);for(const [i,v] of [['#navplay',!['study','scores'].includes(U.view)],['#navstudy',U.view==='study'],['#navscores',U.view==='scores']])v?$(i).setAttribute('aria-current','page'):$(i).removeAttribute('aria-current');
   $('#snd').setAttribute('aria-pressed',P.sound);
 }
-setInterval(()=>{const cd=$('#cd');if(cd&&endAt)cd.textContent=Math.max(0,Math.ceil((endAt-performance.now())/1000))+(V?.mode==='local'?' seconds':'');const t=$('#time');if(t&&V&&endAt)t.style.width=Math.max(0,(endAt-performance.now())/V.total*100)+'%'},100);
+setInterval(()=>{if(U.view==='blitz'&&U.b.on){const l=U.b.at-performance.now();if(l<=0)return blitzEnd();const s=$('#bsec'),i=$('#btime');if(s)s.textContent=Math.ceil(l/1000);if(i)i.style.width=l/U.b.len*100+'%'}
+  const cd=$('#cd');if(cd&&endAt)cd.textContent=Math.max(0,Math.ceil((endAt-performance.now())/1000))+(V?.mode==='local'?' seconds':'');const t=$('#time');if(t&&V&&endAt)t.style.width=Math.max(0,(endAt-performance.now())/V.total*100)+'%'},100);
 const go=(view,x={})=>{U={view,...x};render()};
 
 /* ---------- drills ---------- */
 function startDaily(){const k=today(),x=P.daily[k]||(P.daily[k]={id:uid(),g:'',ms:0});for(const o of Object.keys(P.daily).sort().slice(0,-60))delete P.daily[o];save();fresh=[];
   U={view:'drill',where:'all',d:{daily:k,q:dailySet(k).slice(x.g.length),first:[],count:0,tries:{}}};loadShared(k);nextDrill()}
-function drill(ids,title){fresh=[];const q=ids.slice(0,12);if(!q.length)return go('home');U={view:'drill',d:{title,q:q.map(id=>({id})),first:[],count:0,tries:{}}};nextDrill()}
+function drill(ids,title,x={}){fresh=[];const q=ids.slice(0,12);if(!q.length)return go('home');U={view:'drill',d:{title,q:q.map(id=>x.set?{id,clue:card(id).q}:{id}),total:q.length,first:[],count:0,tries:{},...x}};nextDrill()}
+/* A challenge is a link that names ten clues by their place in the bank, plus a name and a score. */
+const placeOf=()=>new Map(CATS.slice(0,BASE).flatMap((c,i)=>c.ids.slice(0,5).map((id,j)=>[id,i*5+j]))), at5=n=>CATS.slice(0,BASE)[Math.floor(n/5)]?.ids[n%5];
+const dareURL=(ids,s,n)=>{const m=placeOf();return location.href.split('#')[0]+'#vs-'+ids.map(i=>m.get(i).toString(36).padStart(3,'0')).join('')+'-'+s+'-'+encodeURIComponent(n||'A friend').replace(/[!'()*.]/g,'')};
+function readDare(h){const m=/^#vs-((?:[0-9a-z]{3}){3,12})-(\d{1,2})-(.*)$/.exec(h);if(!m)return null;let n='A friend';try{n=decodeURIComponent(m[3]).replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,16)||n}catch{}const ids=m[1].match(/.{3}/g).map(x=>at5(parseInt(x,36)));return ids.every(Boolean)&&new Set(ids).size===ids.length&&+m[2]<=ids.length?{ids,s:+m[2],n}:null}
+/* Sixty seconds: bar trivia with four choices against one minute. */
+const LONG=105;
+function blitz(){const pool=CATS.slice(0,BASE).filter(c=>c.style==='pub').flatMap(c=>c.ids.slice(0,4)).filter(id=>CARD[id].q.length<=LONG);fresh=[];U={view:'blitz',b:{id:uid(),ids:least(pool,60),n:0,r:0,w:0,run:0,best:0,log:[],hit:null}};render()}
+function blitzStart(){const b=U.b;b.on=true;b.at=performance.now()+(self.REBOUND_BLITZ||60000);b.len=b.at-performance.now();b.opts=optsFor(card(b.ids[0]));render()}
+function blitzPick(i){const b=U.b,c=card(b.ids[b.n]);if(!b.on||b.hit!=null||performance.now()>=b.at)return;const ok=b.opts[i]===c.a;b.hit=+i;b.log.push({id:c.id,ok});ok?b.r++:b.w++;b.run=ok?b.run+1:0;b.best=Math.max(b.best,b.run);tone(...(ok?SND.right:SND.wrong));record(c,ok,c.q);render();
+  setTimeout(()=>{if(U.b!==b||b.end)return;b.n++;b.hit=null;if(b.n>=b.ids.length)return blitzEnd();b.opts=optsFor(card(b.ids[b.n]));render()},ok?260:1500)}
+function blitzEnd(){const b=U.b;if(b.end)return;b.on=false;b.end=true;P.games.push({id:b.id,b:'blitz',m:'solo',s:b.r,c:b.best,r:b.r,w:b.w,t:Date.now(),k:1});P.games=P.games.slice(-200);if(b.r>=12)award('fast');save();checkBadges();tone(...SND.wager);render()}
 function nextDrill(){const d=U.d,x=d.q.shift();if(x)d.at=performance.now();if(!x){d.end=true;d.count++;return render()}
   const c=card(x.id),all=asks(c),e=P.cards[c.id];
   d.opts=null;speechFor(d,()=>c);if(x.clue)return Object.assign(d,{id:x.id,clue:x.clue,shown:false,ok:false,text:'',again:false,count:d.count+1}),render();
@@ -2599,19 +2667,22 @@ const A={
   voice(){if(TV)tvVoice=!tvVoice;else{P.voice=!P.voice;save()}hush();if(voiceOn())speak(U.view==='drill'&&!U.d.shown&&!U.d.end?U.d.clue:V?.cur?.q||'Reading aloud is on.');render()},
   screen(){const code=U.code;quit();go('screen',{code})}, welcome(){quit();go('welcome',{i:0})}, wskip(){P.welcomed=1;save();go('home')}, wnext(){if((U.i||0)<2)go('welcome',{i:(U.i||0)+1});else A.wskip()},
   easy(v){P.easy=v==='1';save();render()},
-  say(v,b){U.view==='drill'?gradeDrill(v):send({t:'ans',x:v,ch:b.dataset.ch?1:0},b.dataset.p)},
+  say(v,b){tried(v);U.view==='drill'?gradeDrill(v):send({t:'ans',x:v,ch:b.dataset.ch?1:0},b.dataset.p)},
   snd(){P.sound=!P.sound;save();render();tone(...SND.right)},
-  setup(v){go('setup',{mode:v})}, online(){go('online')},
+  more(){U.more=1;$('#found').innerHTML=found()}, setup(v){go('setup',{mode:v})}, solo(v){P.setup.solo=v;go('setup',{mode:'solo'})}, blitz(){quit();blitz()}, bgo(){blitzStart()}, bpick(v){blitzPick(v)},
+  practice(a){quit();const now=due(),mine=CATS.filter(c=>c.area===a).flatMap(c=>c.ids.map((id,i)=>[id,(now.includes(id)?-9:P.cards[id]?.m?P.cards[id].b>=5?5:3:0)+(P.fresh?.[id]||0)*2+i*.15+Math.random()])).sort((x,y)=>x[1]-y[1]).slice(0,10).map(x=>x[0]);P.fresh=P.fresh||{};mine.forEach(i=>P.fresh[i]=(P.fresh[i]||0)+1);drill(mine,a,{area:a})},
+  async dare(v,b){const d=U.d,s=d.first.filter(x=>x.ok).length,url=dareURL(d.set,s,P.name),text=`I got ${s} of ${d.set.length} on Rebound trivia. Same clues, your turn.`;try{if(navigator.share&&!self.claude)await navigator.share({text,url});else{await navigator.clipboard.writeText(text+'\n'+url);b.textContent='Link copied, ready to paste'}}catch(e){if(e.name!=='AbortError')b.textContent="Couldn't copy here"}},
+  vsgo(){const x=U.vs;P.welcomed=1;save();history.replaceState(null,'',location.pathname+location.search);drill(x.ids,'Challenge from '+x.n,{set:x.ids,vs:{n:x.n,s:x.s}})}, online(){go('online')},
   resume(){const g=read('rebound.game');if(!g||g.hist.concat(g.cur||[]).some(x=>!card(x.id))||g.cats.some(c=>c.ids.some(i=>!card(i)))||(g.tr||[]).some(r=>r.items.some(x=>!card(x[0])))){write('rebound.game',null);return render()}G={play:'buzz',read:1,secs:45,tr:[],ri:0,qi:0,jokers:{},uc:[],set:{},lv:0,per:4,tbn:0,...g};if(!G.lead)G.lead=G.players[0].id;if(G.cur)G.cur.type=card(G.cur.id).type||'';V=null;passed='';arm();push()},
   act(v){send(JSON.parse(v))},
   buzz(v){if(performance.now()<locked)return;if(V.phase==='read'){locked=performance.now()+500;return}
     send({t:'buzz',rt:performance.now()-openedAt},v)},
   skip(){U.view==='drill'?gradeDrill(''):send({t:'ans',x:''})},
-  rep(v){rep.open=v;render();document.querySelector('[data-f=rep] input')?.scrollIntoView({block:'center'})}, joker(v){send({t:'joker'},v)}, noidea(v){send({t:'ans',x:''},v)},
+  rep(v){rep.open=v;render();document.querySelector('[data-f=rep] input')?.scrollIntoView({block:'center'})}, joker(v){send({t:'joker'},v)}, noidea(v){lastTry={};send({t:'ans',x:''},v)},
   setbet(v){$('#bet').value=v}, passok(v){passed=v;render()}, add(v){added[v]=1;render()},
   async share(v,b){try{if(navigator.share)await navigator.share({title:'Rebound trivia',url:v});else{await navigator.clipboard.writeText(v);b.textContent='Link copied'}}catch(e){if(e.name!=='AbortError')b.textContent='Copy the link below'}},
   drill(v){const ids=v?v.split(' '):due(),t=v?'Misses from your game':'Rebounds';quit();drill(ids,t)},
-  quick(){const all=Object.values(CARD).map(x=>{const s=P.areas[x.area];return[x.id,Math.random()+(P.cards[x.id]?1:0)+(P.fresh?.[x.id]||0)-(s&&s.r+s.w>=5?s.w/(s.r+s.w)*.4:0)]}).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);const h=k=>{const s=new Set();return all.filter(i=>(KIND[CARD[i].area]||'quiz')===k&&!s.has(CARD[i].area)&&s.add(CARD[i].area)).slice(0,5)}, /* five different subjects from each style */c=[...h('quiz'),...h('pub')].sort(()=>Math.random()-.5);P.fresh=P.fresh||{};c.forEach(i=>P.fresh[i]=(P.fresh[i]||0)+1);save();drill(c,'Quick clues')},
+  quick(){const all=Object.values(CARD).map(x=>{const s=P.areas[x.area];return[x.id,Math.random()+(P.cards[x.id]?1:0)+(P.fresh?.[x.id]||0)-(s&&s.r+s.w>=5?s.w/(s.r+s.w)*.4:0)]}).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);const h=k=>{const s=new Set();return all.filter(i=>(KIND[CARD[i].area]||'quiz')===k&&!s.has(CARD[i].area)&&s.add(CARD[i].area)).slice(0,5)}, /* five different subjects from each style */c=[...h('quiz'),...h('pub')].sort(()=>Math.random()-.5);P.fresh=P.fresh||{};c.forEach(i=>P.fresh[i]=(P.fresh[i]||0)+1);save();const m=placeOf();drill(c,'Quick clues',!self.claude&&c.every(i=>m.has(i))?{set:c}:{})},
   dnext(){closeDrill();nextDrill()}, dflip(){U.d.ok=!U.d.ok;render()},
   own(){const rows=$('#own').value.split('\n').map(l=>(l.includes('\t')?l.split('\t'):l.split('|')).map(x=>x.trim())).filter(r=>r.join(''));let n=0,bad=0;
     for(const [cat,q,ans,...k] of rows){if(!cat||!q||!ans){bad++;continue}const a=ans.split(';').map(x=>x.trim()).filter(Boolean);if(!a.length){bad++;continue}let c=P.custom.find(x=>x.name.toLowerCase()===cat.toLowerCase());if(!c)P.custom.push(c={name:cat.slice(0,40),cards:[]});
@@ -2623,12 +2694,13 @@ const A={
   reset(){if(!U.sure){U.sure=1;return render()}P={...blank(),reset:Date.now(),name:P.name};loadCustom();save();write('rebound.game',null);go('study')}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;A[b.dataset.a](b.dataset.v,b)});
+const tried=t=>{if(V?.phase==='slow')lastTry={n:V.gid+V.cur.n,t}};
 const val2=(f,n)=>f.querySelector(`[name=${n}]:checked`)?.value;
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.f,p=f.dataset.p,err=t=>{const x=$('#err');if(x)x.textContent=t};
-  if(k==='ans'){const t=[...f.querySelectorAll('input')].map(x=>x.value.replace(/\|/g,' ').trim()).filter(Boolean).join(' | ');if(!t)return;U.view==='drill'?gradeDrill(t):send({t:'ans',x:t},p)}
+  if(k==='ans'){const t=[...f.querySelectorAll('input')].map(x=>x.value.replace(/\|/g,' ').trim()).filter(Boolean).join(' | ');if(!t)return;U.view==='drill'?gradeDrill(t):(tried(t),send({t:'ans',x:t},p));if(V?.phase==='slow'&&$('#ans'))$('#ans').value=''}
   if(k==='rep'){const c=card(f.dataset.k);if(!c)return;P.reports.push({kind:'report',id:uid(),answer:c.a,cat:c.cat,clue:f.dataset.q,said:f.dataset.s,why:WHY.find(w=>w[0]===f.querySelector('[name=why]:checked')?.value)?.[1]||'',note:$('#repn').value.trim().slice(0,200)});P.reports=P.reports.slice(-50);rep.sent[c.id]=1;rep.open='';save();render();flush()}
-  if(k==='hs'){const n=$('#hsn').value.replace(/[^\p{L}\p{N} ._'-]/gu,'').replace(/\s+/g,' ').replace(/^[ ._'-]+/,'').trim().slice(0,16);if(!n){$('#hsn').value='';$('#hsn').placeholder='Use letters or numbers';return}P.name=n;const b=f.dataset.k,p=V?.players[0],x=U.view==='drill'&&P.daily[b];
-    saveScore(b,x?{id:x.id,n,s:right10(x),c:0,ms:x.ms,t:Date.now()}:{id:V.gid,n,s:p.score,c:V.play==='surv'?V.lv:p.cor,ms:0,t:Date.now()});render()}
+  if(k==='hs'){const n=$('#hsn').value.replace(/[^\p{L}\p{N} ._'-]/gu,'').replace(/\s+/g,' ').replace(/^[ ._'-]+/,'').trim().slice(0,16);if(!n){$('#hsn').value='';$('#hsn').placeholder='Use letters or numbers';return}P.name=n;const b=f.dataset.k,p=V?.players[0],x=U.view==='drill'&&P.daily[b],z=U.view==='blitz'&&U.b;
+    saveScore(b,z?{id:z.id,n,s:z.r,c:z.best,ms:0,t:Date.now()}:x?{id:x.id,n,s:right10(x),c:0,ms:x.ms,t:Date.now()}:{id:V.gid,n,s:p.score,c:V.play==='surv'?V.lv:p.cor,ms:0,t:Date.now()});render()}
   if(k==='bet')send({t:'bet',n:+$('#bet').value},p);
   if(k==='setup'){const m=U.mode,val=n=>f.querySelector(`[name=${n}]:checked`)?.value;
     P.setup={...P.setup,play:val('play')||P.setup.play||'buzz',solo:val('solo')||P.setup.solo||'buzz',gentle:$('#gentle').checked,special:val('special')?val('special')==='1':P.setup.special!==false,read:val('read')||P.setup.read||'1',secs:val('secs')||P.setup.secs||'45',len:val('len')||'full',style:val('style')||'mix',timer:val('timer')||P.setup.timer,lean:$('#lean').checked,areas:[...f.querySelectorAll('[name=areas]:checked')].map(x=>x.value).filter(a=>val('style')==='mix'||!KIND[a]||KIND[a]===val('style'))};
@@ -2643,21 +2715,24 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
 });
 document.addEventListener('input',e=>{if(e.target.id==='find'){U.find=e.target.value;$('#found').innerHTML=found()}});
 document.addEventListener('change',e=>{if(e.target.name==='easy'){P.easy=e.target.checked;save()}if(e.target.name==='lp')send({t:'play',v:e.target.value});if(e.target.name==='hsb'){U.b=e.target.value;render();loadShared(U.b==='daily'?today():U.b)}if(e.target.name==='hsw'){U.where=e.target.value;render()}
-  if(e.target.name==='show'){U.show=e.target.value;U.find='';$('#find').value='';$('#found').innerHTML=found()}});
+  if(e.target.name==='show'){U.show=e.target.value;U.more=0;U.find='';$('#find').value='';$('#found').innerHTML=found()}});
 document.addEventListener('keydown',e=>{if(U.view!=='game'||!V||TV||e.repeat||/INPUT|TEXTAREA/.test(e.target.tagName)||!['read','open'].includes(V.phase))return;
   if(V.mode==='online'&&e.code==='Space'){e.preventDefault();if(!V.cur.tried.includes(me))A.buzz(me)}
   if(V.mode==='local'&&V.players[e.key-1]){e.preventDefault();const p=V.players[e.key-1].id;if(!V.cur.tried.includes(p))A.buzz(p)}});
-function fromHash(){const m=/^#([A-Za-z]{4})$/.exec(location.hash);if(m&&!NET.host&&!NET.client)go('online',{code:m[1].toUpperCase()});return m}
+function fromHash(){if(location.hash.startsWith('#vs-')&&!NET.host&&!NET.client){const x=readDare(location.hash);if(x){go('vs',{vs:x});return x}}
+  const m=/^#([A-Za-z]{4})$/.exec(location.hash);if(m&&!NET.host&&!NET.client)go('online',{code:m[1].toUpperCase()});return m}
 addEventListener('hashchange',fromHash);
 if(!fromHash()){if(!P.welcomed&&!P.games.length&&!P.days.length&&!read('rebound.game'))U={view:'welcome',i:0};render()}
 /* weekly additions: read clues.txt fresh, keep a copy for offline play */
-const extraReady=(async()=>{try{const x=await fetch('clues.txt',{cache:'no-cache',signal:AbortSignal.timeout?.(8000)});if(!x.ok)return;const t=await x.text();if(/^\s*</.test(t)||t===read('rebound.extra'))return;write('rebound.extra',t);if(U.view==='drill'||V)return;loadExtra(t);relearn();if(['home','setup'].includes(U.view)&&!/INPUT/.test(document.activeElement?.tagName))render()}catch{}})();
+const extraReady=(async()=>{try{const x=await fetch('clues.txt',{cache:'no-cache',signal:AbortSignal.timeout?.(8000)});if(!x.ok)return;const t=await x.text();if(/^\s*</.test(t)||t===read('rebound.extra'))return;write('rebound.extra',t);if(U.view==='drill'||V)return;loadExtra(t);relearn();if(!U.vs&&location.hash.startsWith('#vs-')&&fromHash())return;if(['home','setup'].includes(U.view)&&!/INPUT/.test(document.activeElement?.tagName))render()}catch{}})();
 flush();addEventListener('online',flush);
+/* On the web: installable, and the last version works without a connection */
+if('serviceWorker' in navigator&&!self.claude&&(location.protocol==='https:'||self.REBOUND_SW)){for(const [rel,href] of [['manifest','manifest.webmanifest'],['apple-touch-icon','icon-180.png'],['icon','icon-192.png']]){const l=document.createElement('link');l.rel=rel;l.href=href;document.head.append(l)}navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
 /* On claude.ai, also keep progress with the viewer's account. */
 (async()=>{try{if(!self.claude?.use)return;const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const id=db&&user&&await user.id();if(!id)return;
   const ref=db.doc('data/users/'+id+'/progress');ref.onSnapshot(s=>{if(s.metadata?.fromCache)return;const first=!cloud;if(s.exists){merge(JSON.parse(JSON.stringify(s.data())));loadCustom()}cloud=ref;write('rebound',P);if(first&&['home','study','scores'].includes(U.view)&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName))render()},()=>{})}catch{}})();
-self.__rb={judge,NET,SPEC,SP,listed,optsFor,flagSVG,get V(){return V},get TV(){return TV},act:(p,a)=>act(p,a),push:()=>push(),who:q=>Object.values(CARD).find(c=>asks(c).includes(q)).a,asks,dailySet,CATS,get SHARED(){return SHARED},card:id=>card(id),get G(){return G},get P(){return P},CARD};
+self.__rb={judge,mixedUp,dareURL,readDare,get U(){return U},NET,SPEC,SP,listed,optsFor,flagSVG,get V(){return V},get TV(){return TV},act:(p,a)=>act(p,a),push:()=>push(),who:q=>Object.values(CARD).find(c=>asks(c).includes(q)).a,asks,dailySet,CATS,get SHARED(){return SHARED},card:id=>card(id),get G(){return G},get P(){return P},CARD};
 }
 
 </script>
