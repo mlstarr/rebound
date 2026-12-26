@@ -1,3 +1,11 @@
 // Categories in index.html whose clues, facts and hooks have been checked against sources.
 // One per line: YYYY-MM-DD | Category name
 // Categories in clues.txt are checked before they are added, so they are not listed here.
+2026-12-25 | Special: True or false
+2026-12-25 | Franchise history
+2026-12-25 | Franchise music
+2026-12-25 | Famous fictional places
+2026-12-25 | Teen heroes on the page
+2026-12-25 | Muppets and Sesame Street
+2026-12-25 | Monsters and robots
+2026-12-25 | Westeros
