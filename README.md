@@ -7,6 +7,7 @@ Play: https://mlstarr.github.io/rebound/
 - Solo games and a daily ten
 - Buzzer board, trivia night, clue by clue (guess early for more points) or survivor (three strikes and you're out), on one device or in an online room
 - Sixty seconds: as many bar trivia questions as you can in a minute
+- Little kids: ages 2 to 5 hear a question and tap a picture. No reading, no clock, no losing, and leaving takes a long press
 - Challenge links: send friends the same ten clues you just played
 - Practice by subject, and a note on what your wrong answer really was
 - Can be added to a phone's home screen, and works without a connection

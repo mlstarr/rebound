@@ -124,6 +124,24 @@ body.tv{overflow:hidden}.tv main{max-width:none;padding:0 2.6vw 2.2vh;height:cal
 .tvl{flex:1;min-height:0;display:grid;grid-template-columns:1.1fr 1fr;gap:3vw;align-items:center;font-size:1.25em}.tvl .code{font-size:min(15vw,26vh)}.tvl .qr{height:min(58vh,42vw);width:auto;justify-self:center;border-radius:.6em}
 .podium p{display:grid;grid-template-columns:1.5em 1fr auto;gap:.6em;font-size:1.35em;align-items:baseline}
 @media(min-height:900px){body.tv header{zoom:1.5;height:calc(7vh/1.5)}}
+/* little kids: one screen, big pictures, nothing else to press */
+body.kid header{display:none}body.kid main{max-width:none;padding:0}body.kid{overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.kids{height:100vh;height:100dvh;display:flex;flex-direction:column;gap:10px;padding:max(10px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));max-width:1100px;margin:auto}
+.kb{display:flex;align-items:center;justify-content:space-between;gap:14px}.khold{position:relative;overflow:hidden;background:none;box-shadow:inset 0 0 0 2px var(--tile);min-height:40px;padding:6px 14px;font-size:14px;color:var(--soft);touch-action:none}.khold span{position:relative}.khold i{position:absolute;inset:0;background:var(--tile);transform:scaleX(0);transform-origin:left}.khold.down i{transform:none;transition:transform 1.2s linear}
+.kd{display:flex;gap:7px}.kd i{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--tile);transition:background .3s}.kd .y{background:var(--ball);box-shadow:none}
+.kq{display:flex;align-items:center;justify-content:center;gap:12px;background:none;color:var(--ink);font:400 clamp(25px,6.4vmin + 4px,44px)/1.15 "Paytone One",Figtree,sans-serif;padding:4px 6px;min-height:64px;text-align:left}.kq svg{flex:none;color:var(--ball)}
+.kg{flex:1;min-height:0;display:grid;gap:12px;grid-auto-rows:minmax(0,1fr);grid-template-columns:1fr}.kg.n4{grid-template-columns:1fr 1fr}
+@media(orientation:landscape){.kg.n2{grid-template-columns:1fr 1fr}.kg.n3{grid-template-columns:repeat(3,1fr)}.kg.n4{grid-template-columns:repeat(4,1fr)}}
+.kt{background:var(--card);color:var(--dark);border-radius:28px;min-height:0;min-width:0;padding:6px;display:grid;place-items:center;overflow:hidden;container-type:size;transition:opacity .3s,transform .3s}
+.kp{font-size:min(68cqh,68cqw);line-height:1.1}.kp.ktiny{font-size:min(26cqh,26cqw)}.kp.kbig{font-size:min(80cqh,80cqw)}.ks{width:min(74cqh,74cqw);height:min(74cqh,74cqw)}.kn{font:400 min(70cqh,70cqw)/1 "Paytone One",Figtree,sans-serif}
+.km{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;width:100cqw;height:100cqh;gap:2cqmin}.km i{font-style:normal;line-height:1.1;font-size:36cqmin;width:1.25em;text-align:center}.km.k1 i{font-size:60cqmin}
+.ktop{flex:0 0 26vh;container-type:size;background:var(--deep);border-radius:28px}.km.top i{font-size:min(38cqh,17cqw)}
+.kt.no{opacity:.3;transform:scale(.92)}.kt.gone{opacity:.12;transform:scale(.9)}.kt.yes{box-shadow:0 0 0 7px var(--ball);z-index:1}
+@media(prefers-reduced-motion:no-preference){.kt.yes>*{animation:khop .55s cubic-bezier(.3,0,.4,1) 2}.kt.hint:not(.yes){animation:kpulse 1.1s ease-in-out infinite}.kwow i{animation:kball 1.5s calc(var(--i)*.13s) cubic-bezier(.4,0,.6,1) infinite alternate}}
+@keyframes khop{50%{transform:translateY(-14%) scale(1.06)}}@keyframes kpulse{50%{transform:scale(1.035);box-shadow:0 0 0 6px var(--ball)}}@keyframes kball{to{transform:translateY(-70px)}}
+.kend{justify-content:space-between;text-align:center}.kend h1{font-size:clamp(52px,15vmin,110px)}.kend .go{min-height:84px;font-size:26px;border-radius:26px;width:min(100%,460px);margin:auto;margin-top:0;margin-bottom:0}.kend p{max-width:560px;margin:0 auto}.kwow{display:flex;justify-content:center;gap:3vmin;padding-top:80px}.kwow i{width:7.5vmin;height:7.5vmin;border-radius:50%;background:var(--ball)}.kwow i:nth-child(3n+2){background:var(--pink)}.kwow i:nth-child(3n){background:var(--card)}
+.kl{display:grid;gap:8px}.kl label{position:relative;display:block}.kl input{position:absolute;opacity:0}.kl span{display:block;background:var(--tile);border-radius:16px;padding:13px 17px;cursor:pointer}.kl b{display:block;font:400 19px/1.3 "Paytone One",Figtree,sans-serif}.kl input:checked+span{background:var(--card);color:var(--dark)}.kl input:focus-visible+span{outline:3px solid var(--ball);outline-offset:3px}
+@media(min-width:700px){.lbl+.four{grid-template-columns:repeat(4,1fr)}}
 </style>
 <main id="app"><div class="hero"><div><h1>Miss it once. Get it next time.</h1><p>Loading the clue bank.</p></div></div></main>
 <div id="live" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
@@ -2373,8 +2391,8 @@ ${t('drill','',d?plural(d,'rebound')+' due':'No rebounds due',d?'Your misses, as
 <h2 class="lbl">On your own</h2><div class="modes">
 ${t('solo','buzz','Board','Pick clues, wager, final')}${t('solo','surv','Survivor','Harder and harder, three strikes')}${t('solo','slow','Clue by clue','Guess early for more points')}${t('blitz','','Sixty seconds',bz?`Your best is ${bz}`:'As many as you can')}
 ${t('quick','','Ten quick clues','Then challenge a friend')}${t('study','','Practice a subject','Work on your weak spots')}</div>
-<h2 class="lbl">Together</h2><div class="modes">
-${t('online','','Online room','Up to 12 phones')}${t('setup','local','One device','Pass it around, 2 to 4')}${t('screen','','Big screen','Clues on the TV, phones as buzzers')}</div>
+<h2 class="lbl">Together</h2><div class="modes four">
+${t('online','','Online room','Up to 12 phones')}${t('setup','local','One device','Pass it around, 2 to 4')}${t('screen','','Big screen','Clues on the TV, phones as buzzers')}${t('kids','','Little kids','Ages 2 to 5, tap the picture')}</div>
 <p class="soft" style="margin-top:20px">${newCats()}${CATS.length} categories, ${Object.keys(CARD).length.toLocaleString('en-US')} answers. Not affiliated with any TV quiz show, studio or publisher.</p><p><button class="line small" data-a="welcome">How to play</button></p>`},
 setup(){
   const s=P.setup,m=U.mode,on=m==='online'||m==='tv',g=MODES.includes(s.play)?s.play:'buzz',sg=['surv','slow'].includes(s.solo)?s.solo:'buzz',X=[s.gentle&&'gentler clues',P.easy&&m!=='tv'&&'pick from four',s.style&&s.style!=='mix'&&(s.style==='quiz'?'quiz show only':'bar trivia only'),s.areas.length&&plural(s.areas.length,'subject')].filter(Boolean).join(', ');
@@ -2522,7 +2540,7 @@ function found(){const t=(U.find||'').trim().toLowerCase(),b=inBook(),s=U.show||
 
 let last='',lastKey='',lastTry={};
 function render(){
-  const html=VIEW[U.view](),key=U.view+(U.view==='game'?V.phase+(V.cur?.n||'')+(V.mode==='online'?V.cur?.in?.includes(me):V.cur?.in?.length||0)+(V.lv||0)+!!V.hold+!!NET.lost+(V.cur?.ans||'')+passed:U.view==='drill'?U.d.id+U.d.shown+U.d.count:U.view==='welcome'?U.i:U.view==='blitz'?U.b.id+U.b.n+!!U.b.end:''),fresh=key!==lastKey;
+  const html=VIEW[U.view](),key=U.view+(U.view==='game'?V.phase+(V.cur?.n||'')+(V.mode==='online'?V.cur?.in?.includes(me):V.cur?.in?.length||0)+(V.lv||0)+!!V.hold+!!NET.lost+(V.cur?.ans||'')+passed:U.view==='drill'?U.d.id+U.d.shown+U.d.count:U.view==='welcome'?U.i:U.view==='blitz'?U.b.id+U.b.n+!!U.b.end:U.view==='kids'?U.t?.i:''),fresh=key!==lastKey;
   if(html!==last){
     const keep=fresh?[]:[...app.querySelectorAll('input:not([type=radio]):not([type=checkbox]),textarea')].map(e=>[e.id,e.value]),f=document.activeElement?.id;
     app.innerHTML=last=html;
@@ -2531,7 +2549,7 @@ function render(){
   }
   if(fresh){lastKey=key;scrollTo(0,0);const e=$('#ans')||$('#bet')||$('#next');if(!TV)e?.focus({preventScroll:true});
     if(U.view==='game'&&V.cur)$('#live').textContent=V.phase==='reveal'?'Answer: '+V.cur.card.a:V.cur.q||V.cur.cat}
-  document.body.classList.toggle('tv',TV&&U.view==='game');document.body.classList.toggle('withtv',!TV&&U.view==='game'&&!!V?.tv);
+  document.body.classList.toggle('kid',U.view==='kids'&&!!U.t);document.body.classList.toggle('tv',TV&&U.view==='game');document.body.classList.toggle('withtv',!TV&&U.view==='game'&&!!V?.tv);
   const g=(U.view==='game'&&!(V.phase==='over'&&V.mode!=='online'))||(U.view==='drill'&&!U.d.end)||(U.view==='blitz'&&U.b.on);$('#logo').disabled=g;$('#voice').hidden=!g||!canTalk()||U.view==='blitz';$('#voice').setAttribute('aria-pressed',voiceOn());$('#navquit').hidden=!g;$('#navplay').hidden=$('#navstudy').hidden=$('#navscores').hidden=g;
   $('#navplay').toggleAttribute('aria-current',false);for(const [i,v] of [['#navplay',!['study','scores'].includes(U.view)],['#navstudy',U.view==='study'],['#navscores',U.view==='scores']])v?$(i).setAttribute('aria-current','page'):$(i).removeAttribute('aria-current');
   $('#snd').setAttribute('aria-pressed',P.sound);
@@ -2539,6 +2557,131 @@ function render(){
 setInterval(()=>{if(U.view==='blitz'&&U.b.on){const l=U.b.at-performance.now();if(l<=0)return blitzEnd();const s=$('#bsec'),i=$('#btime');if(s)s.textContent=Math.ceil(l/1000);if(i)i.style.width=l/U.b.len*100+'%'}
   const cd=$('#cd');if(cd&&endAt)cd.textContent=Math.max(0,Math.ceil((endAt-performance.now())/1000))+(V?.mode==='local'?' seconds':'');const t=$('#time');if(t&&V&&endAt)t.style.width=Math.max(0,(endAt-performance.now())/V.total*100)+'%'},100);
 const go=(view,x={})=>{U={view,...x};render()};
+
+/* ---------- little kids: hear it, tap the picture. No reading, no clock, no losing. ---------- */
+/* word, picture, group, youngest level. "s" on the end of the group marks a plural word. */
+const KW={};for(const line of `animal|dog 🐶 1,cat 🐱 1,cow 🐮 1,pig 🐷 1,duck 🦆 1,bunny 🐰 1,bear 🐻 1,fish 🐟 1,horse 🐴 1,frog 🐸 1,chicken 🐔 1,monkey 🐵 1,elephant 🐘 1,lion 🦁 1,bird 🐦 1,sheep 🐑 2,turtle 🐢 2,bee 🐝 2,butterfly 🦋 2,owl 🦉 2,penguin 🐧 2,tiger 🐯 2,giraffe 🦒 2,zebra 🦓 2,dinosaur 🦖 2,whale 🐳 2,snail 🐌 2,mouse 🐭 2,octopus 🐙 2,spider 🕷️ 2,ladybug 🐞 3,crab 🦀 3,snake 🐍 2,squirrel 🐿️ 3,dolphin 🐬 3,camel 🐪 3
+food|apple 🍎 1,banana 🍌 1,cookie 🍪 1,egg 🥚 1,cheese 🧀 1,milk 🥛 1,carrot 🥕 1,strawberry 🍓 2,watermelon 🍉 2,corn 🌽 2,bread 🍞 2,pizza 🍕 2,ice_cream 🍦 2,cake 🎂 2,pineapple 🍍 3,pear 🍐 3,potato 🥔 3,mushroom 🍄 3
+foods|grapes 🍇 2,cherries 🍒 3
+go|car 🚗 1,bus 🚌 1,train 🚂 1,airplane ✈️ 1,boat ⛵ 1,bike 🚲 1,truck 🚚 2,fire_truck 🚒 2,tractor 🚜 2,helicopter 🚁 2,rocket 🚀 2,police_car 🚓 3,ambulance 🚑 3
+thing|ball ⚽ 1,balloon 🎈 1,book 📖 1,shoe 👟 1,bed 🛏️ 1,key 🔑 1,hat 👒 1,clock ⏰ 2,umbrella ☂️ 2,sock 🧦 2,cup ☕ 2,spoon 🥄 2,drum 🥁 2,phone 📱 2,bathtub 🛁 2,present 🎁 2,guitar 🎸 3,camera 📷 3,backpack 🎒 3
+things|scissors ✂️ 3,glasses 👓 2,pants 👖 3
+outside|sun ☀️ 1,moon 🌙 1,star ⭐ 1,tree 🌳 1,flower 🌻 1,house 🏠 1,rainbow 🌈 2,snowman ⛄ 2,cloud ☁️ 2,leaf 🍁 2,cactus 🌵 3,mountain ⛰️ 3
+body|hand ✋ 1,nose 👃 1,ear 👂 1,eye 👁️ 1,mouth 👄 1,foot 🦶 2`.split('\n')){
+  const [g,l]=line.split('|');for(const w of l.split(',')){const [n,e,v]=w.split(' '),k=n.replace('_',' ');KW[k]={w:k,e,g:g.replace(/s$/,''),many:/s$/.test(g),v:+v}}}
+/* pictures that could both be right for the same word */
+const KSAME=['truck|fire truck','truck|ambulance','car|police car','bird|chicken','bird|duck','bird|owl','bird|penguin','fish|whale','fish|dolphin','tree|leaf','moon|star','ball|balloon','orange|ball','mouse|squirrel','train|tractor','snail|turtle'];const kSame=(a,b)=>KSAME.includes(a+'|'+b)||KSAME.includes(b+'|'+a);
+const KGROUP={animal:['an animal','food','go'],food:['food','go']}; // which one is not...
+const KSOUND={cow:'moo',dog:'woof woof',cat:'meow',duck:'quack quack',pig:'oink oink',sheep:'baa',lion:'roar',bee:'buzz',frog:'ribbit',chicken:'cluck cluck',owl:'hoot hoot',horse:'neigh',snake:'hiss',mouse:'squeak squeak',monkey:'ooh ooh, ah ah'};
+const KCOLOR={red:'#e0242f',blue:'#1f6fe0',yellow:'#ffd21f',green:'#1f9d45',orange:'#ff8a1f',purple:'#8a3fc4',pink:'#ff86c2',brown:'#8a5a34',black:'#222'};
+const KNEAR=['red orange','red pink','red brown','orange yellow','orange brown','orange pink','blue purple','purple pink','black brown','purple black','blue black'];
+const KSHAPE={circle:[1,'<circle cx="50" cy="50" r="40"/>'],square:[1,'<path d="M14 14h72v72H14z"/>'],triangle:[1,'<path d="M50 10L92 86H8z"/>'],heart:[2,'<path d="M50 88C8 58 6 40 10 28 18 8 42 10 50 30 58 10 82 8 90 28c4 12 2 30-40 60z"/>'],star:[2,'<path d="M50 6l13 30 32 3-24 21 7 32-28-17-28 17 7-32L5 39l32-3z"/>'],rectangle:[3,'<path d="M4 28h92v44H4z"/>'],diamond:[3,'<path d="M50 6l32 44-32 44-32-44z"/>'],oval:[3,'<ellipse cx="50" cy="50" rx="46" ry="26"/>']};
+/* level ~ question ~ right answer ~ wrong ones to choose from */
+const KASK=`1 ~ What do we wear on our feet? ~ shoe ~ banana, car, tree, dog, book
+1 ~ What do we eat? ~ apple ~ car, shoe, bed, key, moon
+1 ~ Where do we sleep? ~ bed ~ apple, ball, duck, bus, tree
+1 ~ What says choo choo? ~ train ~ cat, banana, shoe, tree, bed
+1 ~ What do we read? ~ book ~ ball, banana, fish, car, shoe
+1 ~ What do we drink? ~ milk ~ shoe, car, ball, tree, key
+2 ~ What flies in the sky? ~ airplane ~ bus, train, bed, bike, shoe
+2 ~ What swims in the water? ~ fish ~ cat, horse, chicken, lion, bunny
+2 ~ What keeps us dry in the rain? ~ umbrella ~ sock, cookie, drum, balloon, spoon
+2 ~ What comes out at night? ~ moon ~ sun, rainbow, house, car, apple
+2 ~ Where do we take a bath? ~ bathtub ~ bed, car, tree, drum, shoe
+2 ~ What opens a door? ~ key ~ spoon, banana, balloon, sock, flower
+2 ~ What do we kick? ~ ball ~ clock, egg, cake, book, cup
+2 ~ What has candles on a birthday? ~ cake ~ carrot, sock, bus, key, clock
+2 ~ What do we use to eat soup? ~ spoon ~ key, shoe, ball, book, hat
+2 ~ What goes on your head? ~ hat ~ sock, shoe, spoon, book, bus
+2 ~ Who has a long trunk? ~ elephant ~ cat, duck, frog, pig, bear
+2 ~ What puts out fires? ~ fire truck ~ bike, boat, train, bus, tractor
+2 ~ What works on a farm? ~ tractor ~ boat, airplane, rocket, train, bus
+2 ~ What do we smell with? ~ nose ~ hand, foot, ear, eye
+2 ~ What do we hear with? ~ ear ~ hand, foot, nose, eye
+2 ~ What do we see with? ~ eye ~ hand, foot, ear, nose
+2 ~ What is cold and yummy? ~ ice cream ~ sun, sock, bread, carrot, book
+3 ~ Who has a very long neck? ~ giraffe ~ pig, mouse, bear, frog, cat
+3 ~ Who carries a house on its back? ~ snail ~ bunny, dog, monkey, fish, bee
+3 ~ Who makes honey? ~ bee ~ spider, butterfly, frog, bird, mouse
+3 ~ What is made from milk? ~ cheese ~ apple, egg, carrot, banana, corn
+3 ~ Who lays eggs? ~ chicken ~ dog, cow, cat, pig, horse
+3 ~ What tells us the time? ~ clock ~ drum, spoon, ball, balloon, umbrella
+3 ~ What melts in the sun? ~ snowman ~ house, car, tree, key, drum
+3 ~ What grows on a tree? ~ apple ~ carrot, cookie, bread, corn, cheese
+3 ~ What grows under the ground? ~ carrot ~ apple, banana, egg, cherries, cookie
+3 ~ Who has black and white stripes? ~ zebra ~ elephant, pig, bear, lion, sheep
+3 ~ What do we use to cut paper? ~ scissors ~ spoon, key, cup, drum, book
+3 ~ What goes to space? ~ rocket ~ bus, boat, bike, train, tractor
+3 ~ Who has eight arms? ~ octopus ~ fish, turtle, whale, penguin, frog
+3 ~ Who spins a web? ~ spider ~ bee, snail, ladybug, butterfly, mouse
+3 ~ Who was once a caterpillar? ~ butterfly ~ bird, bee, spider, frog, snail
+3 ~ Who lives where it is very cold? ~ penguin ~ lion, monkey, camel, giraffe, elephant
+3 ~ What helps people who are hurt get to the hospital? ~ ambulance ~ tractor, train, bus, rocket, bike
+3 ~ What comes out after rain when the sun shines? ~ rainbow ~ snowman, moon, cactus, leaf, star
+3 ~ What helps some people see better? ~ glasses ~ hat, sock, shoe, drum, backpack
+3 ~ What do we carry to school? ~ backpack ~ bathtub, bed, tree, bus, clock
+3 ~ What grows in the hot, dry desert? ~ cactus ~ mushroom, corn, grapes, snowman, leaf`.split('\n').map(l=>{const [v,q,a,x]=l.split(' ~ ');return{v:+v,q,a,x:x.split(', ')}});
+const KFACE={happy:'😀',sad:'😢',sleepy:'😴',mad:'😡',surprised:'😮'};
+const KNUM=['zero','one','two','three','four','five','six','seven','eight','nine','ten'], KLET='A:apple airplane B:ball bear banana bus book bee bird bed C:cat car cow carrot cake cookie D:dog duck drum F:fish frog flower H:horse hat house L:lion leaf M:moon monkey mouse milk P:pig pizza penguin R:rocket rainbow S:sun sock spider snake T:turtle tiger tree tractor train'.split(' ').reduce((o,x)=>{const m=/^([A-Z]):(.*)$/.exec(x);if(m){o.at=m[1];o[m[1]]=[m[2]]}else o[o.at].push(x);return o},{});
+const KLEVEL={1:['First words','About 2','Two pictures. Animals, food, colors, happy and sad.'],2:['Getting bigger','About 3','Three pictures. Counting to three, shapes, what things are for.'],3:['Big kid','About 4 and 5','Four pictures. Counting to eight, letters, riddles.']};
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}, some=(a,n)=>shuf(a).slice(0,n), kA=w=>['sun','moon'].includes(w)?'the '+w:KW[w]?.many||w==='milk'||w==='corn'||w==='bread'||w==='cheese'||w==='pizza'||w==='ice cream'?w:(/^[aeiou]/.test(w)?'an ':'a ')+w, kIs=w=>KW[w]?.many?'Those are ':'That is ';
+const pic=(e,c='')=>`<span class="kp ${c}" aria-hidden="true">${e}</span>`, kWord=(w,ok)=>({h:pic(KW[w].e),n:w,s:kIs(w)+kA(w),ok}), kSVG=(d,c)=>`<svg class="ks" viewBox="0 0 100 100" fill="${c}" aria-hidden="true">${d}</svg>`;
+/* Each maker returns a question: id, what to say, the pictures, and what to say when it's found. */
+const KMAKE={
+  find(l,n,want){const all=Object.values(KW).filter(x=>x.v<=l),me=KW[want]||some(l>1&&rnd(3)?all.filter(x=>x.v===l):all,1)[0];let rest=all.filter(x=>x!==me&&!kSame(x.w,me.w)&&(l===1?x.g!==me.g:l===3?x.g===me.g:1));if(rest.length<n-1)rest=all.filter(x=>x!==me&&!kSame(x.w,me.w));
+    return{id:'find:'+me.w,q:me.g==='body'?`Where is the ${me.w}?`:`Where ${me.many?'are':'is'} the ${me.w}?`,again:`Find the ${me.w}.`,t:[kWord(me.w,1),...some(rest,n-1).map(x=>kWord(x.w))],yes:`The ${me.w}!`}},
+  sound(l,n,want){const me=KSOUND[want]?want:some(Object.keys(KSOUND).filter(k=>KW[k].v<=l),1)[0],rest=Object.keys(KSOUND).filter(k=>k!==me&&KW[k].v<=l);return{id:'sound:'+me,q:`Who says ${KSOUND[me]}?`,t:[kWord(me,1),...some(rest,n-1).map(x=>kWord(x))],yes:`The ${me} says ${KSOUND[me]}!`}},
+  color(l,n,want){const all=Object.keys(KCOLOR).slice(0,l===1?4:l===2?7:9),near=(a,b)=>KNEAR.includes(a+' '+b)||KNEAR.includes(b+' '+a),me=all.includes(want)?want:some(all,1)[0],got=[me];for(const c of shuf(all))if(got.length<n&&!got.includes(c)&&!got.some(g=>near(g,c)))got.push(c);for(const c of shuf(all))if(got.length<n&&!got.includes(c)&&!near(me,c))got.push(c);
+    const [w,d]=[['ball','<circle cx="50" cy="50" r="42"/><path d="M20 21c20 14 20 44 0 58M80 21c-20 14-20 44 0 58" fill="none" stroke="#fff" stroke-width="6"/>'],['balloon','<path d="M50 6c22 0 34 16 34 34 0 22-20 38-32 42l6 8H42l6-8C36 78 16 62 16 40 16 22 28 6 50 6z"/><path d="M34 26c4-6 9-8 14-8" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>']][rnd(2)];
+    return{id:'color:'+me,q:`Find the ${me} ${w}.`,t:got.map((c,i)=>({h:kSVG(d,KCOLOR[c]),n:c+' '+w,s:`That one is ${c}`,ok:!i})),yes:`The ${me} ${w}!`}},
+  shape(l,n,want){const all=Object.keys(KSHAPE).filter(k=>KSHAPE[k][0]<=l),me=all.includes(want)?want:some(all,1)[0],odd={square:'rectangle',rectangle:'square',circle:'oval',oval:'circle'}[me],c=some(Object.values(KCOLOR).slice(0,6),1)[0];return{id:'shape:'+me,q:`Where is the ${me}?`,again:`Find the ${me}.`,t:[me,...some(all.filter(x=>x!==me&&x!==odd),n-1)].map((s,i)=>({h:kSVG(KSHAPE[s][1],c),n:s,s:`That is ${/^o/.test(s)?'an':'a'} ${s}`,ok:!i})),yes:`The ${me}!`}},
+  size(l,n){const w=some(['dog','cat','bear','fish','car','ball','tree','apple','duck','star','flower','cookie'],1)[0],big=rnd(2),p=big?['big','little']:['little','big'];return{id:'size:'+p[0],q:`Which ${w} is ${p[0]}?`,t:p.map((s,i)=>({h:pic(KW[w].e,s==='big'?'kbig':'ktiny'),n:s+' '+w,s:`That one is ${s}`,ok:!i})),yes:`The ${p[0]} ${w}!`}},
+  face(l,n,want){const all=Object.keys(KFACE).slice(0,l===1?3:5),me=all.includes(want)?want:some(all,1)[0];return{id:'face:'+me,q:`Who is ${me}?`,t:[me,...some(all.filter(x=>x!==me),n-1)].map((f,i)=>({h:pic(KFACE[f]),n:f,s:`That one is ${f}`,ok:!i})),yes:`${me[0].toUpperCase()+me.slice(1)}!`}},
+  count(l,n,want){const top=l===2?3:6,me=+want||1+rnd(top),w=some(['duck','apple','star','cookie','balloon','flower','ball','frog','car','banana'],1)[0],many=k=>k===1?w:w+'s';return{id:'count:'+me,q:`Find ${KNUM[me]} ${many(me)}.`,t:[me,...some([...Array(top)].map((_,i)=>i+1).filter(x=>x!==me),Math.min(n,3)-1)].map((k,i)=>({h:`<span class="km k${k}" aria-hidden="true">${`<i>${KW[w].e}</i>`.repeat(k)}</span>`,n:`${k} ${many(k)}`,s:`That is ${KNUM[k]}`,ok:!i})),yes:[...Array(me)].map((_,i)=>KNUM[i+1]).join(', ')+'!'}},
+  many(l,n){const me=2+rnd(7),w=some(['duck','apple','star','cookie','flower','frog','car','fish'],1)[0],near=[me-2,me-1,me+1,me+2].filter(x=>x>0);return{id:'many:'+me,q:`How many ${w==='fish'?w:w+'s'}?`,top:`<span class="km top" aria-hidden="true">${`<i>${KW[w].e}</i>`.repeat(me)}</span>`,t:[me,...some(near,2)].map((k,i)=>({h:`<b class="kn">${k}</b>`,n:String(k),s:`That is the number ${KNUM[k]}`,ok:!i})),yes:[...Array(me)].map((_,i)=>KNUM[i+1]).join(', ')+'!'}},
+  number(l,n){const all=[...Array(10)].map((_,i)=>i+1),me=1+rnd(10);return{id:'number:'+me,q:`Find the number ${KNUM[me]}.`,t:[me,...some(all.filter(x=>x!==me&&![me,x].every(z=>z===6||z===9)),n-1)].map((k,i)=>({h:`<b class="kn">${k}</b>`,n:String(k),s:`That is ${KNUM[k]}`,ok:!i})),yes:`Number ${KNUM[me]}!`}},
+  letter(l,n){const L=Object.keys(KLET).filter(k=>k.length===1),me=some(L,1)[0],w=some(KLET[me],1)[0];if(rnd(2))return{id:'letter:'+me,q:`Find the letter ${me}.`,t:[me,...some(L.filter(x=>x!==me),n-1)].map((k,i)=>({h:`<b class="kn">${k}</b>`,n:k,s:`That is the letter ${k}`,ok:!i})),yes:`${me}, like ${w}!`};
+    return{id:'letter:'+me,q:`What starts with the letter ${me}?`,t:[kWord(w,1),...some(L.filter(x=>x!==me),n-1).map(x=>kWord(some(KLET[x],1)[0]))],yes:`${w[0].toUpperCase()+w.slice(1)} starts with ${me}!`}},
+  odd(l,n){const g=some(Object.keys(KGROUP),1)[0],o=some(KGROUP[g].slice(1),1)[0],from=x=>some(Object.values(KW).filter(k=>k.g===x),n-1).map(k=>k.w),me=from(o)[0];return{id:'odd:'+g,q:`Which one is not ${KGROUP[g][0]}?`,t:[kWord(me,1),...from(g).map(x=>kWord(x))],yes:`The ${me}!`}},
+  ask(l,n,want){const pool=KASK.filter(x=>x.v===l||(l>1&&x.v===l-1)),me=KASK.find(x=>x.q===want&&x.v<=l)||some(pool,1)[0];return{id:'ask:'+me.q,q:me.q,t:[kWord(me.a,1),...some(me.x,n-1).map(x=>kWord(x))],yes:`The ${me.a}!`}}
+};
+const KMIX={1:['find','find','find','sound','color','face','size','ask','shape'],2:['find','find','ask','ask','sound','color','shape','count','count','face'],3:['ask','ask','ask','odd','many','number','letter','letter','count','shape','find','color']}, KLONG=8;
+const K=()=>P.kids=P.kids||{lv:1,voice:true,seen:[],shaky:{}};
+function kidMake(type,l,want){const q=KMAKE[type](l,type==='size'?2:l+1,want);q.type=type;q.t=shuf(q.t);return q}
+function kidSet(l){const out=[],k=K(),seen=new Set(k.seen),back=some(Object.keys(k.shaky).filter(id=>KMAKE[id.split(':')[0]]?.length>2),2); // two things that were tricky last time
+  let prev='';for(let i=0;out.length<KLONG&&i<300;i++){const b=back.length&&out.length>1?back.pop():'',[t,w]=b?[b.slice(0,b.indexOf(':')),b.slice(b.indexOf(':')+1)]:[KMIX[l][rnd(KMIX[l].length)]];if(!KMIX[l].includes(t))continue;const q=kidMake(t,l,w);
+    if(!b&&(t===prev||out.filter(x=>x.type===t).length>2||(seen.has(q.id)&&i<200)))continue;if(out.some(x=>x.id===q.id))continue;out.push(q);prev=t}return out}
+function kidSay(t){if(!K().voice||!canTalk())return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;u.pitch=1.1;speechSynthesis.speak(u)}catch{}}
+function kidStart(){const k=K(),t={lv:k.lv,q:kidSet(k.lv),i:0,off:[],hits:[],done:false,busy:false};U={view:'kids',t};NET.wake();render();kidAsk()}
+function kidAsk(){const t=U.t,q=t.q[t.i],i=t.i;kidSay(q.q);clearTimeout(t.nag);t.nag=setTimeout(()=>{if(U.t===t&&t.i===i&&!t.busy)kidSay(q.again||q.q)},11000)}
+function kidTap(i,b){const t=U.t,q=t?.q[t.i],x=q?.t[i];if(!x||t.busy||t.off.includes(+i))return;clearTimeout(t.nag);const say=s=>s.length*(K().voice&&canTalk()?80:35);
+  if(x.ok){t.busy=true;t.hits.push(t.off.length);b.classList.add('yes');for(const o of app.querySelectorAll('.kt'))if(o!==b)o.classList.add('gone');const dot=app.querySelectorAll('.kd i')[t.i];dot?.classList.add('y');tone([523,.1],[659,.1],[784,.22]);kidSay('Yes! '+q.yes);
+    const k=K();if(t.off.length)k.shaky[q.id]=(k.shaky[q.id]||0)+1;else if(k.shaky[q.id]&&--k.shaky[q.id]<1)delete k.shaky[q.id];k.seen=[...k.seen.filter(z=>z!==q.id),q.id].slice(-40);save();
+    setTimeout(()=>{if(U.t!==t)return;t.i++;t.off=[];t.busy=false;if(t.i>=t.q.length){t.done=true;render();tone([523,.1],[659,.1],[784,.1],[1047,.3]);kidSay('All done! You did it!')}else{render();kidAsk()}},Math.max(1700,500+say('Yes! '+q.yes)))}
+  else{t.off.push(+i);t.busy=true;b.classList.add('no');tone([294,.14]);kidSay(`${x.s}. ${q.again||q.q}`);if(t.off.length>1||q.t.length===2)app.querySelector('.kt[data-ok]')?.classList.add('hint');
+    setTimeout(()=>{if(U.t===t)t.busy=false},700);t.nag=setTimeout(()=>{if(U.t===t&&!t.busy)kidSay(q.again||q.q)},12000)}}
+/* A plain tap on "leave" does nothing, so a small finger can't end the game. */
+let holdT=null;const holdOn=b=>{clearTimeout(holdT);b.classList.add('down');holdT=setTimeout(()=>{b.classList.remove('down');quit()},1200)},holdOff=()=>{clearTimeout(holdT);$('.khold')?.classList.remove('down')};
+document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('.khold');if(b)holdOn(b)});
+for(const n of ['pointerup','pointercancel','pointerleave'])document.addEventListener(n,holdOff);
+document.addEventListener('contextmenu',e=>{if(U.view==='kids'&&U.t)e.preventDefault()});
+document.addEventListener('keydown',e=>{if(U.view!=='kids'||!U.t)return;if(e.key==='Escape')quit();if(e.target.closest?.('.khold')&&(e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();quit()}});
+Object.assign(VIEW,{
+kids(){
+  const k=K(),t=U.t,hold=`<button class="khold" aria-label="Leave. Press and hold"><i></i><span>Hold to leave</span></button>`;
+  if(!t)return`<form class="stack setup" data-f="kids"><h2>Little kids</h2><p>Hear a question, tap the picture. There's no reading, no clock and no way to lose. A wrong tap says what that picture is, then they try again.</p>
+<fieldset><legend>How old?</legend><div class="kl">${[1,2,3].map(l=>`<label><input type="radio" name="kl" id="kl-${l}" value="${l}" ${k.lv===l?'checked':''}><span><b>${KLEVEL[l][1]}</b>${KLEVEL[l][2]}</span></label>`).join('')}</div></fieldset>
+${canTalk()?`<fieldset><legend>Read the questions aloud?</legend>${pick('kv','radio',[['1','Yes'],['0',"No, I'll read them"]],k.voice?'1':'0')}</fieldset>`:"<p class=\"note\">This browser has no voice, so you'll read the questions out.</p>"}
+<p class="soft">Eight questions, then a natural stopping point. To leave early, hold the button at the top. To keep small fingers from closing the page, turn on Guided Access on an iPhone or iPad, or app pinning on Android.</p>
+<div class="act"><div class="row"><button class="go">Start</button><button type="button" class="line" data-a="home">Back</button></div></div></form>`;
+  const dots=`<div class="kd" role="img" aria-label="${t.i} of ${t.q.length} done">${t.q.map((_,i)=>`<i class="${i<t.i?'y':''}"></i>`).join('')}</div>`;
+  if(t.done){const nice=[...new Set(t.q.filter((q,i)=>t.hits[i]).map(kidName))];
+    return`<div class="kids kend"><div class="kb">${hold}${dots}</div><div class="kwow" aria-hidden="true">${[...Array(9)].map((_,i)=>`<i style="--i:${i}"></i>`).join('')}</div><h1>All done!</h1><button class="go" data-a="kidgo">Play again</button><p class="soft">${nice.length?`For the grown-up: ${nice.join(', ')} took more than one try. ${nice.length>1?'They':'It'} will come up again next time.`:'For the grown-up: every one was right on the first tap.'+(t.lv<3?' The next age up may be ready to try.':'')}</p></div>`}
+  const q=t.q[t.i];
+  return`<div class="kids"><div class="kb">${hold}${dots}</div><button class="kq" data-a="kidsay" aria-label="Say it again: ${esc(q.q)}"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/></svg><span>${esc(q.q)}</span></button>${q.top?`<div class="ktop">${q.top}</div>`:''}
+<div class="kg n${q.t.length}">${q.t.map((x,i)=>`<button class="kt ${t.off.includes(i)?'no':''}" data-a="kid" data-v="${i}" ${x.ok?'data-ok':''} aria-label="${esc(x.n)}">${x.h}</button>`).join('')}</div></div>`}
+});
+const kidName=q=>{const [t,w]=[q.type,q.id.slice(q.id.indexOf(':')+1)];return{find:w,sound:`the ${w}'s sound`,color:w,shape:w,size:'big and little',face:w,count:'counting to '+KNUM[w],many:'counting to '+KNUM[w],number:'the number '+w,letter:'the letter '+w,odd:'what doesn\'t belong',ask:`"${w}"`}[t]};
 
 /* ---------- drills ---------- */
 function startDaily(){const k=today(),x=P.daily[k]||(P.daily[k]={id:uid(),g:'',ms:0});for(const o of Object.keys(P.daily).sort().slice(0,-60))delete P.daily[o];save();fresh=[];
@@ -2665,6 +2808,7 @@ const A={
   async dshare(v,b){const k=U.d.daily,x=P.daily[k],url=self.claude?'':location.href.split('#')[0],t=`Rebound daily, ${k.slice(6)}: ${right10(x)} of 10 in ${clock(x.ms)}\n${[...x.g].map(c=>c==='1'?'\u{1F7E9}':'\u{1F7E5}').join('')}`+(url?'\n'+url:'');
     try{if(navigator.share&&!self.claude)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);b.textContent='Copied, ready to paste'}}catch(e){if(e.name!=='AbortError')b.textContent="Couldn't copy here"}},
   voice(){if(TV)tvVoice=!tvVoice;else{P.voice=!P.voice;save()}hush();if(voiceOn())speak(U.view==='drill'&&!U.d.shown&&!U.d.end?U.d.clue:V?.cur?.q||'Reading aloud is on.');render()},
+  kids(){quit();go('kids')}, kidgo(){hush();kidStart()}, kid(i,b){kidTap(i,b)}, kidsay(){const q=U.t.q[U.t.i];if(!U.t.busy)kidSay(q.q)},
   screen(){const code=U.code;quit();go('screen',{code})}, welcome(){quit();go('welcome',{i:0})}, wskip(){P.welcomed=1;save();go('home')}, wnext(){if((U.i||0)<2)go('welcome',{i:(U.i||0)+1});else A.wskip()},
   easy(v){P.easy=v==='1';save();render()},
   say(v,b){tried(v);U.view==='drill'?gradeDrill(v):send({t:'ans',x:v,ch:b.dataset.ch?1:0},b.dataset.p)},
@@ -2708,6 +2852,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
     if($('#pn0')?.value.trim())P.name=names[0];save();V=null;passed='';sess=[];
     if(m==='online'||m==='tv'){const b=f.querySelector('.go');b.disabled=true;b.textContent='Opening';try{await NET.open(names[0],P.setup,m==='tv')}catch(x){NET.leave();b.disabled=false;b.textContent='Open the room';err(netErr(x))}return}
     newGame(m,names.map(name=>({name})),P.setup);deal();push()}
+  if(k==='kids'){const c=K();c.lv=+val2(f,'kl')||1;const v2=val2(f,'kv');if(v2)c.voice=v2==='1';save();return kidStart()}
   if(k==='screen'){const talk=val2(f,'talk'),join=val2(f,'sc')==='join',code=$('#sc').value.trim().toUpperCase();if(canTalk()&&!talk)return err('Choose whether this screen should read the clues aloud.');if(join&&!/^[A-Z]{4}$/.test(code))return err('Enter the four-letter room code.');
     tvVoice=talk==='yes';if(tvVoice){TV=true;speak(join?'Connecting.':'I will read the clues.');TV=false}
     if(!join)return go('setup',{mode:'tv'});const b=f.querySelector('.go');b.disabled=true;b.textContent='Connecting';V=null;sess=[];try{await NET.join(code,'Big screen',true)}catch(x){NET.leave();b.disabled=false;b.textContent='Continue';err(netErr(x))}}
@@ -2732,7 +2877,7 @@ if('serviceWorker' in navigator&&!self.claude&&(location.protocol==='https:'||se
 /* On claude.ai, also keep progress with the viewer's account. */
 (async()=>{try{if(!self.claude?.use)return;const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const id=db&&user&&await user.id();if(!id)return;
   const ref=db.doc('data/users/'+id+'/progress');ref.onSnapshot(s=>{if(s.metadata?.fromCache)return;const first=!cloud;if(s.exists){merge(JSON.parse(JSON.stringify(s.data())));loadCustom()}cloud=ref;write('rebound',P);if(first&&['home','study','scores'].includes(U.view)&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName))render()},()=>{})}catch{}})();
-self.__rb={judge,mixedUp,dareURL,readDare,get U(){return U},NET,SPEC,SP,listed,optsFor,flagSVG,get V(){return V},get TV(){return TV},act:(p,a)=>act(p,a),push:()=>push(),who:q=>Object.values(CARD).find(c=>asks(c).includes(q)).a,asks,dailySet,CATS,get SHARED(){return SHARED},card:id=>card(id),get G(){return G},get P(){return P},CARD};
+self.__rb={judge,redraw:()=>render(),KW,KASK,KMAKE,KSOUND,kidSet,kidMake,mixedUp,dareURL,readDare,get U(){return U},NET,SPEC,SP,listed,optsFor,flagSVG,get V(){return V},get TV(){return TV},act:(p,a)=>act(p,a),push:()=>push(),who:q=>Object.values(CARD).find(c=>asks(c).includes(q)).a,asks,dailySet,CATS,get SHARED(){return SHARED},card:id=>card(id),get G(){return G},get P(){return P},CARD};
 }
 
 </script>
